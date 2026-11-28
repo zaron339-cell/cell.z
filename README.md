@@ -1,7 +1,7 @@
 <div align="center">
   <img src="src-tauri/icons/128x128.png" width="88" alt="cell.z 小猫图标" />
   <h1>cell.z</h1>
-  <p>让桌面多一位陪你敲键盘、动鼠标的小伙伴。</p>
+  <p>让桌面多一位陪你敲键盘、动鼠标的桌宠。</p>
   <p>跟随键盘和鼠标操作互动的桌面角色，目前有 dita 和初鸟创可选。</p>
   <p><a href="https://github.com/zaron339-cell/cell.z/releases/latest/download/cell.z-windows-x64-setup.exe"><strong>⬇ 下载 Windows 版本</strong></a></p>
   <p>1.0.0 首发版 · Windows x64 · 安装版</p>
@@ -32,7 +32,7 @@
 
 - **陪你打字**：敲击键盘时，角色会跟着操作，冒出按键气泡。
 - **回应鼠标**：移动、点击或滚动鼠标，看看角色的动作和反馈。
-- **摸摸头，换个表情**：试试来回摸头；dita 和初鸟创各有自己的动作与神态。
+- **摸摸头，换个表情**：试试来回摸头；角色各有自己的动作与神态。
 - **按你的习惯摆放**：切换角色、调整大小和透明度，设置置顶、鼠标穿透与隐私选项。
 
 设置中可以调整键鼠音效和音量。当前包含五种键盘音色、三种鼠标音色，按各音效的 MIT、CC BY 4.0 或 CC0 许可附带；署名和完整条款随应用提供。
@@ -92,7 +92,7 @@ npm run build
 
 ### 素材与完整许可
 
-源码清单包含当前采用 MIT、CC BY 4.0 或 CC0 的录音，不包含 PSD 原稿和本机构建缓存。两款 Personal use 音效已移除。录音来源与许可见[音效说明](src/assets/input-audio/README.md)。
+源码清单包含当前采用 MIT、CC BY 4.0 或 CC0 的录音。录音来源与许可见[音效说明](src/assets/input-audio/README.md)。
 
 分层 PNG 已包含在源码中，无需 PSD 即可构建。角色插画与图标不适用软件代码许可证，见[素材权利说明](LICENSES/ARTWORK.md)。
 
@@ -100,6 +100,6 @@ npm run build
 - cell.z 新增代码与修改使用 [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.txt)，不授权商业使用。
 - 角色插画、图标、第三方录音分别遵循自己的权利说明，不自动适用上述软件许可。
 
-具体边界见 [LICENSE](LICENSE) 和[来源记录](NOTICE.md)。这是独立衍生项目，与上游官方发布渠道不同。
+具体边界见 [LICENSE](LICENSE) 和[来源记录](NOTICE.md)。
 
 </details>
