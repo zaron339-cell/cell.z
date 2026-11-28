@@ -7,12 +7,12 @@ const page=await browser.newPage({viewport:{width:1250,height:1000}});
 try{
  await page.goto(`${baseURL}/dita-preview.html?character=dita`);
  await page.waitForFunction(()=>window.ditaPreview?.engine.ditaRenderer?.ready);
- const draw=(resting,time)=>page.evaluate(({resting,time})=>{
+ const draw=(resting,time,age=500)=>page.evaluate(({resting,time,age})=>{
   const e=window.ditaPreview.engine,ctx=document.querySelector('#pet').getContext('2d'),original=ctx.drawImage,seen=[];
-  e.elapsed=time;e.lastAnyKeyAt=performance.now()-(resting?6500:500);e.lastMouseMoveAt=e.lastMouseClickAt=-Infinity;
+  e.elapsed=time;e.lastAnyKeyAt=performance.now()-(resting?6500:age);e.lastMouseMoveAt=e.lastMouseClickAt=-Infinity;
   ctx.drawImage=function(...args){if(args[0]?.src)seen.push(args[0].src);return original.apply(this,args);};
   e.render();ctx.drawImage=original;return seen;
- },{resting,time});
+ },{resting,time,age});
  let frames=await draw(false,4.68);
  assert.ok(frames.some(s=>s.includes('current-layer-107.png')));
  assert.ok(frames.every(s=>!s.includes('current-layer-39.png')));
@@ -28,6 +28,10 @@ try{
  await page.waitForTimeout(160);frames=await draw(false,5.2);
  for(const i of [3,4,19,20])assert.ok(frames.some(s=>s.includes(`current-layer-${i}.png`)),'gap uses lowered keyboard hands');
  assert.ok(frames.every(s=>!s.includes('current-layer-37.png')&&!s.includes('current-layer-38.png')),'gap does not use hand-near-face default');
+ await draw(false,5.4,2200);frames=await draw(false,5.6,2200);
+ for(const i of [37,38])assert.ok(frames.some(s=>s.includes(`current-layer-${i}.png`)),'after two seconds the original default hands render');
+ assert.ok(frames.every(s=>!s.includes('current-layer-3.png')&&!s.includes('current-layer-19.png')),'default does not keep lowered keyboard hands');
+ assert.ok(frames.every(s=>!s.includes('rest-layer-146.png')),'two-second default is separate from the six-second rest rig');
  const gaze=await page.evaluate(()=>{
   const e=window.ditaPreview.engine,ctx=document.querySelector('#pet').getContext('2d'),original=ctx.drawImage;
   e.lastAnyKeyAt=performance.now()-6500;e.elapsed=5.2;

@@ -17,7 +17,7 @@ export class DitaTuftSpring {
       this.angle = this.velocity = 0;
     } else if (elapsed > 0) {
       this.velocity += -(lean-this.lean)*13 + (gazeX-this.gazeX)*.8;
-      if (mode !== this.mode && mode !== 'idle') this.velocity += mode === 'keyboard' ? 1.7 : -1.4;
+      if (mode !== this.mode && (mode === 'keyboard'||mode === 'mouse')) this.velocity += mode === 'keyboard' ? 1.7 : -1.4;
       const dt = Math.min(elapsed, .05);
       const steps = Math.ceil(dt*120);
       for (let i=0;i<steps;i++) {

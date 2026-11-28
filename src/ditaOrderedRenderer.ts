@@ -46,7 +46,7 @@ export class DitaRenderer {
     if(pose.privacy){this.mode=this.previousMode='idle';this.changedAt=-Infinity;}
     else if(this.mode!==pose.mode){this.previousMode=this.mode;this.mode=pose.mode;this.changedAt=pose.time;}
     const mix=Math.max(0,Math.min(1,(pose.time-this.changedAt)/.12));
-    const kindFor=(mode:DitaHandMode,kind:string)=> mode==='idle'?(pose.resting||pose.happy?kind==='idle':kind==='keyboard-left'||kind==='keyboard-right'):mode==='mouse'?kind==='mouse-left'||kind==='mouse-right':kind==='keyboard-right'||kind===(pose.leftVariant==='far'?'keyboard-left-far':'keyboard-left');
+    const kindFor=(mode:DitaHandMode,kind:string)=> mode==='idle'?kind==='idle':mode==='ready'?kind==='keyboard-left'||kind==='keyboard-right':mode==='mouse'?kind==='mouse-left'||kind==='mouse-right':kind==='keyboard-right'||kind===(pose.leftVariant==='far'?'keyboard-left-far':'keyboard-left');
     const start=(layer:Layer)=>{
       ctx.save();
       // The PSD desk layers are placement guides. Keep the body behind the
@@ -67,7 +67,7 @@ export class DitaRenderer {
         'mouse-right':[{x:775,y:700},{x:800,y:966},pose.right],
       };
       const arm=anchors[kind];
-      if(arm&&!pose.privacy&&this.mode!=='idle'&&kindFor(this.mode,kind)){
+      if(arm&&!pose.privacy&&this.mode!=='idle'&&this.mode!=='ready'&&kindFor(this.mode,kind)){
         const [shoulder,tip,target]=arm;
         const joint={x:ox+shoulder.x*scale,y:oy+shoulder.y*scale},rest={x:ox+tip.x*scale,y:oy+tip.y*scale};
         const dx=(target??rest).x-pivot.x,dy=(target??rest).y-pivot.y;

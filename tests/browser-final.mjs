@@ -23,7 +23,7 @@ try{
  await page.evaluate(()=>{const e=window.ditaPreview.engine;e.lastMouseMoveAt=e.lastMouseClickAt=-Infinity;e.onKeyDown(65,false);});
  await page.waitForTimeout(50);assert.equal(await page.evaluate(()=>window.ditaPreview.engine.getDitaHandMode()),'keyboard');
  await page.evaluate(()=>window.ditaPreview.engine.onKeyUp(65));await page.waitForTimeout(320);
- assert.equal(await page.evaluate(()=>window.ditaPreview.engine.ditaRenderer.mode),'idle');
+ assert.equal(await page.evaluate(()=>window.ditaPreview.engine.ditaRenderer.mode),'ready');
  const head=await page.evaluate(()=>{const e=window.ditaPreview.engine,s=(e.catBaseY-e.catTopY)/833;const p=e.logicalToCssPoint(e.catCenterX+(630-635.5)*s,e.catBaseY+(400-944)*s);const r=document.querySelector('#pet').getBoundingClientRect();return{x:r.left+p.x,y:r.top+p.y};});
  await page.mouse.move(head.x-30,head.y);assert.equal(await page.evaluate(()=>window.ditaPreview.engine.chuniaochuangState.isPetting(performance.now())),false);
  await page.mouse.move(head.x+30,head.y,{steps:5});assert.equal(await page.evaluate(()=>window.ditaPreview.engine.chuniaochuangState.isPetting(performance.now())),false);
