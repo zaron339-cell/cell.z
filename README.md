@@ -52,8 +52,6 @@
 
 原 KuroCat 代码仍保留 MIT 许可，但这不代表整个 cell.z 或角色图片都采用 MIT 许可。角色图片另有权利说明；录音保留各自的 MIT、CC BY 4.0 或 CC0 许可，见[音效署名](LICENSES/audio/ATTRIBUTION.md)。
 
-遇到问题可到[问题反馈](https://github.com/zaron339-cell/cell.z/issues)说明你的 Windows 版本、软件版本和遇到的现象。
-
 ## 开发者与项目说明
 
 <details>
