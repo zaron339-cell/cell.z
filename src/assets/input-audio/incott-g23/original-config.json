@@ -1,0 +1,45 @@
+{
+  "audio_file": "mouse.wav",
+  "config_version": "2",
+  "created_at": "2026-09-26T14:03:00+02:00",
+  "definition_method": "single",
+  "author": "fastglocks",
+  "definitions": {
+    "MouseLeft": {
+      "timing": [
+        [
+          650,
+          692
+        ],
+        [
+          728,
+          778
+        ]
+      ]
+    },
+    "MouseRight": {
+      "timing": [
+        [
+          1140,
+          1173
+        ],
+        [
+          1211,
+          1249
+        ]
+      ]
+    }
+  },
+  "id": "mv-b06373a346924f8d99a5239629d9734a",
+  "name": "incott g23 v2",
+  "options": {
+    "random_pitch": false,
+    "recommended_volume": 67
+  },
+  "tags": [
+    "asmr",
+    "stock"
+  ],
+  "version": "1",
+  "description": "incott g23 v2"
+}

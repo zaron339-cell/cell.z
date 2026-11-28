@@ -1,0 +1,2621 @@
+[
+  {
+    "id": "gravastar-v75",
+    "kind": "keyboard",
+    "name": "GravaStar V75",
+    "originalName": "GravaStar V75 (Ploszy ASMR rip)",
+    "author": "Chris Brodie",
+    "description": "it is good for gaming and texting",
+    "archive": "r1-f8fd6379.zip",
+    "definitions": {
+      "AltLeft": {
+        "file": "sound.ogg",
+        "start": 3.7008333333333336,
+        "end": 3.9088333333333334
+      },
+      "AltRight": {
+        "file": "sound.ogg",
+        "start": 4.053833333333333,
+        "end": 4.095291666666666
+      },
+      "ArrowDown": {
+        "file": "sound.ogg",
+        "start": 18.4753125,
+        "end": 18.60625
+      },
+      "ArrowLeft": {
+        "file": "sound.ogg",
+        "start": 10.217479166666665,
+        "end": 10.425479166666666
+      },
+      "ArrowRight": {
+        "file": "sound.ogg",
+        "start": 13.910895833333335,
+        "end": 14.073833333333335
+      },
+      "ArrowUp": {
+        "file": "sound.ogg",
+        "start": 11.507145833333334,
+        "end": 11.681520833333334
+      },
+      "Backquote": {
+        "file": "sound.ogg",
+        "start": 18.135020833333332,
+        "end": 18.16764583333333
+      },
+      "Backslash": {
+        "file": "sound.ogg",
+        "start": 13.650333333333334,
+        "end": 13.765895833333333
+      },
+      "Backspace": {
+        "file": "sound.ogg",
+        "start": 2.0519166666666666,
+        "end": 2.1445208333333334
+      },
+      "BracketLeft": {
+        "file": "sound.ogg",
+        "start": 19.230875,
+        "end": 19.438875
+      },
+      "BracketRight": {
+        "file": "sound.ogg",
+        "start": 20.181708333333333,
+        "end": 20.33908333333333
+      },
+      "CapsLock": {
+        "file": "sound.ogg",
+        "start": 3.1102708333333333,
+        "end": 3.1912083333333334
+      },
+      "Comma": {
+        "file": "sound.ogg",
+        "start": 10.570479166666667,
+        "end": 10.778479166666665
+      },
+      "ContextMenu": {
+        "file": "sound.ogg",
+        "start": 4.655208333333333,
+        "end": 4.785979166666667
+      },
+      "ControlLeft": {
+        "file": "sound.ogg",
+        "start": 3.3362083333333334,
+        "end": 3.3779791666666665
+      },
+      "ControlRight": {
+        "file": "sound.ogg",
+        "start": 3.51975,
+        "end": 3.5602916666666666
+      },
+      "Delete": {
+        "file": "sound.ogg",
+        "start": 13.3446875,
+        "end": 13.505333333333335
+      },
+      "Digit0": {
+        "file": "sound.ogg",
+        "start": 14.471,
+        "end": 14.587958333333335
+      },
+      "Digit1": {
+        "file": "sound.ogg",
+        "start": 21.236541666666668,
+        "end": 21.34025
+      },
+      "Digit2": {
+        "file": "sound.ogg",
+        "start": 15.247541666666667,
+        "end": 15.342270833333334
+      },
+      "Digit3": {
+        "file": "sound.ogg",
+        "start": 9.077479166666667,
+        "end": 9.2583125
+      },
+      "Digit4": {
+        "file": "sound.ogg",
+        "start": 7.008125,
+        "end": 7.039270833333333
+      },
+      "Digit5": {
+        "file": "sound.ogg",
+        "start": 18.75125,
+        "end": 18.8536875
+      },
+      "Digit6": {
+        "file": "sound.ogg",
+        "start": 17.42966666666667,
+        "end": 17.637666666666668
+      },
+      "Digit7": {
+        "file": "sound.ogg",
+        "start": 14.939541666666667,
+        "end": 15.102541666666665
+      },
+      "Digit8": {
+        "file": "sound.ogg",
+        "start": 17.782666666666668,
+        "end": 17.990020833333332
+      },
+      "Digit9": {
+        "file": "sound.ogg",
+        "start": 9.4033125,
+        "end": 9.519833333333334
+      },
+      "End": {
+        "file": "sound.ogg",
+        "start": 19.583875,
+        "end": 19.789875
+      },
+      "Enter": {
+        "file": "sound.ogg",
+        "start": 0.2618125,
+        "end": 0.3761041666666667
+      },
+      "Equal": {
+        "file": "sound.ogg",
+        "start": 16.44829166666667,
+        "end": 16.639958333333333
+      },
+      "Escape": {
+        "file": "sound.ogg",
+        "start": 8.4504375,
+        "end": 8.579479166666665
+      },
+      "F1": {
+        "file": "sound.ogg",
+        "start": 6.707020833333333,
+        "end": 6.863125
+      },
+      "F10": {
+        "file": "sound.ogg",
+        "start": 8.4504375,
+        "end": 8.579479166666665
+      },
+      "F11": {
+        "file": "sound.ogg",
+        "start": 18.135020833333332,
+        "end": 18.16764583333333
+      },
+      "F12": {
+        "file": "sound.ogg",
+        "start": 7.81475,
+        "end": 7.9920625
+      },
+      "F2": {
+        "file": "sound.ogg",
+        "start": 14.732958333333334,
+        "end": 14.794541666666666
+      },
+      "F3": {
+        "file": "sound.ogg",
+        "start": 19.934875,
+        "end": 20.036708333333333
+      },
+      "F4": {
+        "file": "sound.ogg",
+        "start": 6.036,
+        "end": 6.244
+      },
+      "F5": {
+        "file": "sound.ogg",
+        "start": 5.683,
+        "end": 5.891
+      },
+      "F6": {
+        "file": "sound.ogg",
+        "start": 16.784958333333332,
+        "end": 16.962041666666668
+      },
+      "F7": {
+        "file": "sound.ogg",
+        "start": 12.311479166666667,
+        "end": 12.362416666666666
+      },
+      "F8": {
+        "file": "sound.ogg",
+        "start": 7.46175,
+        "end": 7.66975
+      },
+      "F9": {
+        "file": "sound.ogg",
+        "start": 10.923479166666667,
+        "end": 11.045854166666667
+      },
+      "Home": {
+        "file": "sound.ogg",
+        "start": 21.739729166666667,
+        "end": 21.77854166666667
+      },
+      "Insert": {
+        "file": "sound.ogg",
+        "start": 7.170416666666667,
+        "end": 7.31675
+      },
+      "KeyA": {
+        "file": "sound.ogg",
+        "start": 16.44829166666667,
+        "end": 16.639958333333333
+      },
+      "KeyB": {
+        "file": "sound.ogg",
+        "start": 19.230875,
+        "end": 19.438875
+      },
+      "KeyC": {
+        "file": "sound.ogg",
+        "start": 20.181708333333333,
+        "end": 20.33908333333333
+      },
+      "KeyD": {
+        "file": "sound.ogg",
+        "start": 13.650333333333334,
+        "end": 13.765895833333333
+      },
+      "KeyE": {
+        "file": "sound.ogg",
+        "start": 9.664833333333334,
+        "end": 9.834291666666665
+      },
+      "KeyF": {
+        "file": "sound.ogg",
+        "start": 4.930979166666667,
+        "end": 5.0625
+      },
+      "KeyG": {
+        "file": "sound.ogg",
+        "start": 10.570479166666667,
+        "end": 10.778479166666665
+      },
+      "KeyH": {
+        "file": "sound.ogg",
+        "start": 12.074770833333334,
+        "end": 12.166479166666665
+      },
+      "KeyI": {
+        "file": "sound.ogg",
+        "start": 8.1370625,
+        "end": 8.3054375
+      },
+      "KeyJ": {
+        "file": "sound.ogg",
+        "start": 7.170416666666667,
+        "end": 7.31675
+      },
+      "KeyK": {
+        "file": "sound.ogg",
+        "start": 13.3446875,
+        "end": 13.505333333333335
+      },
+      "KeyL": {
+        "file": "sound.ogg",
+        "start": 21.739729166666667,
+        "end": 21.77854166666667
+      },
+      "KeyM": {
+        "file": "sound.ogg",
+        "start": 19.583875,
+        "end": 19.789875
+      },
+      "KeyN": {
+        "file": "sound.ogg",
+        "start": 11.190854166666666,
+        "end": 11.362145833333335
+      },
+      "KeyO": {
+        "file": "sound.ogg",
+        "start": 16.104104166666666,
+        "end": 16.303291666666667
+      },
+      "KeyP": {
+        "file": "sound.ogg",
+        "start": 11.507145833333334,
+        "end": 11.681520833333334
+      },
+      "KeyQ": {
+        "file": "sound.ogg",
+        "start": 18.4753125,
+        "end": 18.60625
+      },
+      "KeyR": {
+        "file": "sound.ogg",
+        "start": 10.217479166666665,
+        "end": 10.425479166666666
+      },
+      "KeyS": {
+        "file": "sound.ogg",
+        "start": 13.910895833333335,
+        "end": 14.073833333333335
+      },
+      "KeyT": {
+        "file": "sound.ogg",
+        "start": 13.041541666666665,
+        "end": 13.1996875
+      },
+      "KeyU": {
+        "file": "sound.ogg",
+        "start": 17.107041666666667,
+        "end": 17.284666666666666
+      },
+      "KeyV": {
+        "file": "sound.ogg",
+        "start": 18.300270833333332,
+        "end": 18.337791666666668
+      },
+      "KeyW": {
+        "file": "sound.ogg",
+        "start": 21.48525,
+        "end": 21.594729166666667
+      },
+      "KeyX": {
+        "file": "sound.ogg",
+        "start": 21.000083333333333,
+        "end": 21.091541666666668
+      },
+      "KeyY": {
+        "file": "sound.ogg",
+        "start": 18.9986875,
+        "end": 19.085875
+      },
+      "KeyZ": {
+        "file": "sound.ogg",
+        "start": 9.979291666666667,
+        "end": 10.072479166666666
+      },
+      "MetaLeft": {
+        "file": "sound.ogg",
+        "start": 4.23675,
+        "end": 4.335333333333333
+      },
+      "MetaRight": {
+        "file": "sound.ogg",
+        "start": 4.480333333333333,
+        "end": 4.517770833333333
+      },
+      "Minus": {
+        "file": "sound.ogg",
+        "start": 7.81475,
+        "end": 7.9920625
+      },
+      "NumLock": {
+        "file": "sound.ogg",
+        "start": 21.48525,
+        "end": 21.594729166666667
+      },
+      "Numpad0": {
+        "file": "sound.ogg",
+        "start": 20.48408333333333,
+        "end": 20.515583333333332
+      },
+      "Numpad1": {
+        "file": "sound.ogg",
+        "start": 12.507416666666666,
+        "end": 12.70325
+      },
+      "Numpad2": {
+        "file": "sound.ogg",
+        "start": 12.84825,
+        "end": 12.896541666666666
+      },
+      "Numpad3": {
+        "file": "sound.ogg",
+        "start": 6.389,
+        "end": 6.562020833333333
+      },
+      "Numpad4": {
+        "file": "sound.ogg",
+        "start": 5.4057916666666666,
+        "end": 5.538
+      },
+      "Numpad5": {
+        "file": "sound.ogg",
+        "start": 8.724479166666667,
+        "end": 8.932479166666665
+      },
+      "Numpad6": {
+        "file": "sound.ogg",
+        "start": 14.218833333333334,
+        "end": 14.326
+      },
+      "Numpad7": {
+        "file": "sound.ogg",
+        "start": 20.64708333333333,
+        "end": 20.855083333333333
+      },
+      "Numpad8": {
+        "file": "sound.ogg",
+        "start": 15.487270833333334,
+        "end": 15.606104166666666
+      },
+      "Numpad9": {
+        "file": "sound.ogg",
+        "start": 11.826520833333333,
+        "end": 11.929770833333334
+      },
+      "NumpadAdd": {
+        "file": "sound.ogg",
+        "start": 5.2075,
+        "end": 5.260791666666667
+      },
+      "NumpadDecimal": {
+        "file": "sound.ogg",
+        "start": 15.751104166666666,
+        "end": 15.959104166666666
+      },
+      "NumpadDivide": {
+        "file": "sound.ogg",
+        "start": 21.000083333333333,
+        "end": 21.091541666666668
+      },
+      "NumpadEnter": {
+        "file": "sound.ogg",
+        "start": 0.5211041666666666,
+        "end": 0.5556875
+      },
+      "NumpadMultiply": {
+        "file": "sound.ogg",
+        "start": 18.9986875,
+        "end": 19.085875
+      },
+      "NumpadSubtract": {
+        "file": "sound.ogg",
+        "start": 9.979291666666667,
+        "end": 10.072479166666666
+      },
+      "PageDown": {
+        "file": "sound.ogg",
+        "start": 16.104104166666666,
+        "end": 16.303291666666667
+      },
+      "PageUp": {
+        "file": "sound.ogg",
+        "start": 11.190854166666666,
+        "end": 11.362145833333335
+      },
+      "Pause": {
+        "file": "sound.ogg",
+        "start": 18.300270833333332,
+        "end": 18.337791666666668
+      },
+      "Period": {
+        "file": "sound.ogg",
+        "start": 12.074770833333334,
+        "end": 12.166479166666665
+      },
+      "PrintScreen": {
+        "file": "sound.ogg",
+        "start": 13.041541666666665,
+        "end": 13.1996875
+      },
+      "Quote": {
+        "file": "sound.ogg",
+        "start": 4.930979166666667,
+        "end": 5.0625
+      },
+      "ScrollLock": {
+        "file": "sound.ogg",
+        "start": 17.107041666666667,
+        "end": 17.284666666666666
+      },
+      "Semicolon": {
+        "file": "sound.ogg",
+        "start": 9.664833333333334,
+        "end": 9.834291666666665
+      },
+      "ShiftLeft": {
+        "file": "sound.ogg",
+        "start": 2.2895208333333334,
+        "end": 2.3221666666666665
+      },
+      "ShiftRight": {
+        "file": "sound.ogg",
+        "start": 2.4548125,
+        "end": 2.6122708333333335
+      },
+      "Slash": {
+        "file": "sound.ogg",
+        "start": 8.1370625,
+        "end": 8.3054375
+      },
+      "Space": {
+        "file": "sound.ogg",
+        "start": 0.05,
+        "end": 0.1168125
+      },
+      "Tab": {
+        "file": "sound.ogg",
+        "start": 2.7572708333333336,
+        "end": 2.9652708333333333
+      }
+    },
+    "declaredLicense": "MIT",
+    "sourcePage": "https://mechvibes.com/sound-packs/gravastar-v75-ploszy-asmr-rip"
+  },
+  {
+    "id": "incott-g23",
+    "kind": "mouse",
+    "name": "Incott G23 V2",
+    "originalName": "incott g23 v2",
+    "author": "fastglocks",
+    "description": "incott g23 v2",
+    "archive": "r1-18e91de7.zip",
+    "definitions": {
+      "MouseLeft": {
+        "file": "mouse.wav",
+        "start": 0.65,
+        "end": 0.692
+      },
+      "MouseRight": {
+        "file": "mouse.wav",
+        "start": 1.14,
+        "end": 1.173
+      }
+    },
+    "declaredLicense": "CC BY 4.0",
+    "sourcePage": "https://mechvibes.com/sound-packs/incott-g23-v2"
+  },
+  {
+    "id": "gateron-red",
+    "kind": "mouse",
+    "name": "Gateron 红轴鼠标",
+    "originalName": "a mouse soundpack that uses literally G pro red switches from gateron",
+    "author": "Zen Zen",
+    "description": "im high :)",
+    "archive": "r1-c2e51022.zip",
+    "definitions": {
+      "MouseLeft": {
+        "file": "2.mp3",
+        "start": 0.0,
+        "end": 0.244717
+      },
+      "MouseRight": {
+        "file": "1.mp3",
+        "start": 0.0,
+        "end": 0.165057
+      },
+      "MouseMiddle": {
+        "file": "3.mp3",
+        "start": 0.0,
+        "end": 0.155646
+      },
+      "MouseWheelDown": {
+        "file": "5.mp3",
+        "start": 0.0,
+        "end": 0.164399
+      },
+      "MouseWheelUp": {
+        "file": "4.mp3",
+        "start": 0.0,
+        "end": 0.152041
+      }
+    },
+    "declaredLicense": "CC BY 4.0",
+    "sourcePage": "https://mechvibes.com/sound-packs/a-mouse-soundpack-that-uses-literally-g-pro-red-switches-from-gateron"
+  },
+  {
+    "id": "asmr-mouse",
+    "kind": "mouse",
+    "name": "ASMR Mouse",
+    "originalName": "ASMR MOUSE",
+    "author": "Angel Lozano",
+    "description": "A custom sound pack created with the Mechvibes editor.",
+    "archive": "r2-b104e71f.zip",
+    "definitions": {
+      "MouseLeft": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.24997916666666667
+      },
+      "MouseRight": {
+        "file": "audio.ogg",
+        "start": 0.24997916666666667,
+        "end": 0.48995833333333333
+      },
+      "Mouse4": {
+        "file": "audio.ogg",
+        "start": 0.48995833333333333,
+        "end": 0.6199375
+      },
+      "Mouse5": {
+        "file": "audio.ogg",
+        "start": 0.48995833333333333,
+        "end": 0.6199375
+      },
+      "Mouse6": {
+        "file": "audio.ogg",
+        "start": 0.48995833333333333,
+        "end": 0.6199375
+      },
+      "Mouse7": {
+        "file": "audio.ogg",
+        "start": 0.48995833333333333,
+        "end": 0.6199375
+      },
+      "Mouse8": {
+        "file": "audio.ogg",
+        "start": 0.48995833333333333,
+        "end": 0.6199375
+      }
+    },
+    "declaredLicense": "CC0",
+    "sourcePage": "https://mechvibes.com/sound-packs/asmr-keyboard"
+  },
+  {
+    "id": "wallhack-k001",
+    "kind": "keyboard",
+    "name": "Wallhack K-001",
+    "originalName": "Wallhack K-001",
+    "author": "enxircy",
+    "description": "My first sound pack so will be probably bad..",
+    "archive": "r1-3cca6937.zip",
+    "definitions": {
+      "KeyW": {
+        "file": "audio.ogg",
+        "start": 4.6478125,
+        "end": 4.837208333333333
+      },
+      "KeyQ": {
+        "file": "audio.ogg",
+        "start": 4.0708125,
+        "end": 4.230791666666667
+      },
+      "KeyE": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.2364375
+      },
+      "KeyS": {
+        "file": "audio.ogg",
+        "start": 7.691604166666667,
+        "end": 7.838041666666667
+      },
+      "KeyD": {
+        "file": "audio.ogg",
+        "start": 0.2364375,
+        "end": 0.3664375
+      },
+      "KeyA": {
+        "file": "audio.ogg",
+        "start": 0.3664375,
+        "end": 0.541125
+      },
+      "Space": {
+        "file": "audio.ogg",
+        "start": 10.89438915007375,
+        "end": 11.072629355641611
+      },
+      "KeyB": {
+        "file": "audio.ogg",
+        "start": 1.1105,
+        "end": 1.2405
+      },
+      "KeyN": {
+        "file": "audio.ogg",
+        "start": 0.9805,
+        "end": 1.1105
+      },
+      "KeyM": {
+        "file": "audio.ogg",
+        "start": 0.681125,
+        "end": 0.8405208333333334
+      },
+      "KeyV": {
+        "file": "audio.ogg",
+        "start": 0.541125,
+        "end": 0.681125
+      },
+      "KeyC": {
+        "file": "audio.ogg",
+        "start": 0.8405208333333334,
+        "end": 0.9805
+      },
+      "AltLeft": {
+        "file": "audio.ogg",
+        "start": 10.291791666666667,
+        "end": 10.4684375
+      },
+      "AltRight": {
+        "file": "audio.ogg",
+        "start": 10.291791666666667,
+        "end": 10.4684375
+      },
+      "ShiftLeft": {
+        "file": "audio.ogg",
+        "start": 11.054854166666667,
+        "end": 11.1981875
+      },
+      "CapsLock": {
+        "file": "audio.ogg",
+        "start": 11.596979166666666,
+        "end": 11.7403125
+      },
+      "Tab": {
+        "file": "audio.ogg",
+        "start": 12.139104166666666,
+        "end": 12.282416666666666
+      },
+      "MetaLeft": {
+        "file": "audio.ogg",
+        "start": 10.148458333333334,
+        "end": 10.291791666666667
+      },
+      "Backspace": {
+        "file": "audio.ogg",
+        "start": 12.452395833333334,
+        "end": 12.622375
+      },
+      "Backslash": {
+        "file": "audio.ogg",
+        "start": 12.622375,
+        "end": 12.852354166666666
+      },
+      "Enter": {
+        "file": "audio.ogg",
+        "start": 13.0419375,
+        "end": 13.238583333333334
+      },
+      "ShiftRight": {
+        "file": "audio.ogg",
+        "start": 13.422291666666666,
+        "end": 13.6189375
+      },
+      "Quote": {
+        "file": "audio.ogg",
+        "start": 13.842458333333333,
+        "end": 13.979104166666666
+      },
+      "Semicolon": {
+        "file": "audio.ogg",
+        "start": 14.285354166666666,
+        "end": 14.427895833333334
+      },
+      "Slash": {
+        "file": "audio.ogg",
+        "start": 13.238583333333334,
+        "end": 13.422291666666666
+      },
+      "Period": {
+        "file": "audio.ogg",
+        "start": 13.979104166666666,
+        "end": 14.115770833333334
+      },
+      "Comma": {
+        "file": "audio.ogg",
+        "start": 12.852354166666666,
+        "end": 13.0419375
+      },
+      "KeyL": {
+        "file": "audio.ogg",
+        "start": 14.115770833333334,
+        "end": 14.285354166666666
+      },
+      "KeyK": {
+        "file": "audio.ogg",
+        "start": 14.427895833333334,
+        "end": 14.615125
+      },
+      "KeyH": {
+        "file": "audio.ogg",
+        "start": 14.985666666666667,
+        "end": 15.137625
+      },
+      "KeyG": {
+        "file": "audio.ogg",
+        "start": 14.803333333333335,
+        "end": 14.985666666666667
+      },
+      "KeyF": {
+        "file": "audio.ogg",
+        "start": 15.137625,
+        "end": 15.308208333333335
+      },
+      "ControlLeft": {
+        "file": "audio.ogg",
+        "start": 15.308208333333335,
+        "end": 15.496416666666667
+      },
+      "MetaRight": {
+        "file": "audio.ogg",
+        "start": 15.308208333333335,
+        "end": 15.496416666666667
+      },
+      "ControlRight": {
+        "file": "audio.ogg",
+        "start": 14.615125,
+        "end": 14.803333333333335
+      },
+      "ContextMenu": {
+        "file": "audio.ogg",
+        "start": 15.496416666666667,
+        "end": 15.719916666666666
+      },
+      "KeyR": {
+        "file": "audio.ogg",
+        "start": 13.6189375,
+        "end": 13.842458333333333
+      },
+      "KeyT": {
+        "file": "audio.ogg",
+        "start": 7.4975,
+        "end": 7.691604166666667
+      },
+      "KeyY": {
+        "file": "audio.ogg",
+        "start": 6.904625,
+        "end": 7.098708333333333
+      },
+      "KeyU": {
+        "file": "audio.ogg",
+        "start": 5.818854166666667,
+        "end": 6.048229166666667
+      },
+      "KeyI": {
+        "file": "audio.ogg",
+        "start": 5.636520833333333,
+        "end": 5.818854166666667
+      },
+      "KeyO": {
+        "file": "audio.ogg",
+        "start": 5.4541875,
+        "end": 5.636520833333333
+      },
+      "Backquote": {
+        "file": "audio.ogg",
+        "start": 4.837208333333333,
+        "end": 5.0371875
+      },
+      "Digit1": {
+        "file": "audio.ogg",
+        "start": 4.230791666666667,
+        "end": 4.3660625
+      },
+      "Digit2": {
+        "file": "audio.ogg",
+        "start": 5.0371875,
+        "end": 5.172458333333333
+      },
+      "Digit3": {
+        "file": "audio.ogg",
+        "start": 3.7649791666666665,
+        "end": 3.90025
+      },
+      "Digit4": {
+        "file": "audio.ogg",
+        "start": 3.90025,
+        "end": 4.0708125
+      },
+      "Digit5": {
+        "file": "audio.ogg",
+        "start": 3.5943958333333335,
+        "end": 3.7649791666666665
+      },
+      "Digit6": {
+        "file": "audio.ogg",
+        "start": 3.1421041666666665,
+        "end": 3.3126666666666664
+      },
+      "Digit7": {
+        "file": "audio.ogg",
+        "start": 2.9715416666666665,
+        "end": 3.1421041666666665
+      },
+      "Digit8": {
+        "file": "audio.ogg",
+        "start": 2.41925,
+        "end": 2.6898125
+      },
+      "Digit9": {
+        "file": "audio.ogg",
+        "start": 1.9022291666666666,
+        "end": 2.1375
+      },
+      "Digit0": {
+        "file": "audio.ogg",
+        "start": 1.6963541666666668,
+        "end": 1.9022291666666666
+      },
+      "Minus": {
+        "file": "audio.ogg",
+        "start": 1.4904791666666668,
+        "end": 1.6963541666666668
+      },
+      "Equal": {
+        "file": "audio.ogg",
+        "start": 1.3669791666666666,
+        "end": 1.4904791666666668
+      },
+      "Escape": {
+        "file": "audio.ogg",
+        "start": 12.452395833333334,
+        "end": 12.622375
+      },
+      "F1": {
+        "file": "audio.ogg",
+        "start": 12.282416666666666,
+        "end": 12.452395833333334
+      },
+      "F2": {
+        "file": "audio.ogg",
+        "start": 11.939708333333334,
+        "end": 12.139104166666666
+      },
+      "F3": {
+        "file": "audio.ogg",
+        "start": 11.7403125,
+        "end": 11.939708333333334
+      },
+      "F4": {
+        "file": "audio.ogg",
+        "start": 11.397583333333333,
+        "end": 11.596979166666666
+      },
+      "F5": {
+        "file": "audio.ogg",
+        "start": 11.1981875,
+        "end": 11.397583333333333
+      },
+      "F6": {
+        "file": "audio.ogg",
+        "start": 10.855458333333335,
+        "end": 11.054854166666667
+      },
+      "F7": {
+        "file": "audio.ogg",
+        "start": 10.6560625,
+        "end": 10.855458333333335
+      },
+      "F8": {
+        "file": "audio.ogg",
+        "start": 9.9490625,
+        "end": 10.148458333333334
+      },
+      "F9": {
+        "file": "audio.ogg",
+        "start": 10.4684375,
+        "end": 10.6560625
+      },
+      "F10": {
+        "file": "audio.ogg",
+        "start": 9.808479166666666,
+        "end": 9.9490625
+      },
+      "F11": {
+        "file": "audio.ogg",
+        "start": 9.620833333333334,
+        "end": 9.808479166666666
+      },
+      "F12": {
+        "file": "audio.ogg",
+        "start": 9.433208333333335,
+        "end": 9.620833333333334
+      },
+      "PrintScreen": {
+        "file": "audio.ogg",
+        "start": 9.034416666666665,
+        "end": 9.2396875
+      },
+      "ScrollLock": {
+        "file": "audio.ogg",
+        "start": 8.829145833333333,
+        "end": 9.034416666666665
+      },
+      "Pause": {
+        "file": "audio.ogg",
+        "start": 8.453895833333334,
+        "end": 8.659166666666666
+      },
+      "Insert": {
+        "file": "audio.ogg",
+        "start": 8.248625,
+        "end": 8.453895833333334
+      },
+      "Home": {
+        "file": "audio.ogg",
+        "start": 8.043333333333333,
+        "end": 8.248625
+      },
+      "PageUp": {
+        "file": "audio.ogg",
+        "start": 9.2396875,
+        "end": 9.433208333333335
+      },
+      "Delete": {
+        "file": "audio.ogg",
+        "start": 8.659166666666666,
+        "end": 8.829145833333333
+      },
+      "End": {
+        "file": "audio.ogg",
+        "start": 7.838041666666667,
+        "end": 8.043333333333333
+      },
+      "PageDown": {
+        "file": "audio.ogg",
+        "start": 7.298104166666667,
+        "end": 7.4975
+      },
+      "ArrowUp": {
+        "file": "audio.ogg",
+        "start": 7.098708333333333,
+        "end": 7.298104166666667
+      },
+      "ArrowLeft": {
+        "file": "audio.ogg",
+        "start": 6.705229166666667,
+        "end": 6.904625
+      },
+      "ArrowDown": {
+        "file": "audio.ogg",
+        "start": 6.329958333333333,
+        "end": 6.529354166666667
+      },
+      "ArrowRight": {
+        "file": "audio.ogg",
+        "start": 6.529354166666667,
+        "end": 6.705229166666667
+      },
+      "KeyJ": {
+        "file": "audio.ogg",
+        "start": 6.048229166666667,
+        "end": 6.329958333333333
+      },
+      "KeyP": {
+        "file": "audio.ogg",
+        "start": 5.172458333333333,
+        "end": 5.4541875
+      },
+      "BracketLeft": {
+        "file": "audio.ogg",
+        "start": 4.3660625,
+        "end": 4.6478125
+      },
+      "BracketRight": {
+        "file": "audio.ogg",
+        "start": 3.3126666666666664,
+        "end": 3.5943958333333335
+      },
+      "KeyZ": {
+        "file": "audio.ogg",
+        "start": 2.6898125,
+        "end": 2.9715416666666665
+      },
+      "KeyX": {
+        "file": "audio.ogg",
+        "start": 2.1375,
+        "end": 2.41925
+      }
+    },
+    "declaredLicense": "CC BY 4.0",
+    "sourcePage": "https://mechvibes.com/sound-packs/wallhack-k-001"
+  },
+  {
+    "id": "apex-pro-tkl",
+    "kind": "keyboard",
+    "name": "Apex PRO TKL",
+    "originalName": "Apex PRO TKL by kauankkj",
+    "author": "kaauanlwst",
+    "description": "Requested by: capehorn",
+    "archive": "r1-8dd4ddc6.zip",
+    "definitions": {
+      "AltLeft": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "ArrowDown": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "ArrowLeft": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "ArrowRight": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "ArrowUp": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "Backquote": {
+        "file": "concatenated_audio.wav",
+        "start": 0.5268027210884354,
+        "end": 0.7009070294784581
+      },
+      "Backslash": {
+        "file": "concatenated_audio.wav",
+        "start": 0.15179138321995464,
+        "end": 0.3035827664399093
+      },
+      "Backspace": {
+        "file": "concatenated_audio.wav",
+        "start": 0.5268027210884354,
+        "end": 0.7009070294784581
+      },
+      "BracketLeft": {
+        "file": "concatenated_audio.wav",
+        "start": 0.41072562358276643,
+        "end": 0.5268027210884354
+      },
+      "BracketRight": {
+        "file": "concatenated_audio.wav",
+        "start": 0.5268027210884354,
+        "end": 0.7009070294784581
+      },
+      "CapsLock": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "Comma": {
+        "file": "concatenated_audio.wav",
+        "start": 0.15179138321995464,
+        "end": 0.3035827664399093
+      },
+      "ControlLeft": {
+        "file": "concatenated_audio.wav",
+        "start": 0.8794784580498867,
+        "end": 1.0268027210884354
+      },
+      "Delete": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "Digit0": {
+        "file": "concatenated_audio.wav",
+        "start": 0.3035827664399093,
+        "end": 0.4107256235827664
+      },
+      "Digit1": {
+        "file": "concatenated_audio.wav",
+        "start": 0.15179138321995464,
+        "end": 0.3035827664399093
+      },
+      "Digit2": {
+        "file": "concatenated_audio.wav",
+        "start": 0.3035827664399093,
+        "end": 0.4107256235827664
+      },
+      "Digit3": {
+        "file": "concatenated_audio.wav",
+        "start": 0.41072562358276643,
+        "end": 0.5268027210884354
+      },
+      "Digit4": {
+        "file": "concatenated_audio.wav",
+        "start": 0.5268027210884354,
+        "end": 0.7009070294784581
+      },
+      "Digit5": {
+        "file": "concatenated_audio.wav",
+        "start": 0.7009070294784581,
+        "end": 0.8794784580498867
+      },
+      "Digit6": {
+        "file": "concatenated_audio.wav",
+        "start": 0.8794784580498867,
+        "end": 1.0268027210884354
+      },
+      "Digit7": {
+        "file": "concatenated_audio.wav",
+        "start": 1.0268027210884354,
+        "end": 1.20984126984127
+      },
+      "Digit8": {
+        "file": "concatenated_audio.wav",
+        "start": 1.20984126984127,
+        "end": 1.3928798185941043
+      },
+      "Digit9": {
+        "file": "concatenated_audio.wav",
+        "start": 1.3928798185941043,
+        "end": 1.566984126984127
+      },
+      "End": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "Enter": {
+        "file": "concatenated_audio.wav",
+        "start": 0.7009070294784581,
+        "end": 0.8794784580498867
+      },
+      "Equal": {
+        "file": "concatenated_audio.wav",
+        "start": 0.7009070294784581,
+        "end": 0.8794784580498867
+      },
+      "Escape": {
+        "file": "concatenated_audio.wav",
+        "start": 0.0,
+        "end": 0.15179138321995464
+      },
+      "F1": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "F10": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "F11": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "F12": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "F2": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "F3": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "F4": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "F5": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "F6": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "F7": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "F8": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "F9": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "Home": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "Insert": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "KeyA": {
+        "file": "concatenated_audio.wav",
+        "start": 1.0268027210884354,
+        "end": 1.20984126984127
+      },
+      "KeyB": {
+        "file": "concatenated_audio.wav",
+        "start": 0.15179138321995464,
+        "end": 0.3035827664399093
+      },
+      "KeyC": {
+        "file": "concatenated_audio.wav",
+        "start": 0.5268027210884354,
+        "end": 0.7009070294784581
+      },
+      "KeyD": {
+        "file": "concatenated_audio.wav",
+        "start": 0.7009070294784581,
+        "end": 0.8794784580498867
+      },
+      "KeyE": {
+        "file": "concatenated_audio.wav",
+        "start": 0.5268027210884354,
+        "end": 0.7009070294784581
+      },
+      "KeyF": {
+        "file": "concatenated_audio.wav",
+        "start": 0.5268027210884354,
+        "end": 0.7009070294784581
+      },
+      "KeyG": {
+        "file": "concatenated_audio.wav",
+        "start": 0.41072562358276643,
+        "end": 0.5268027210884354
+      },
+      "KeyH": {
+        "file": "concatenated_audio.wav",
+        "start": 0.15179138321995464,
+        "end": 0.3035827664399093
+      },
+      "KeyI": {
+        "file": "concatenated_audio.wav",
+        "start": 1.3928798185941043,
+        "end": 1.566984126984127
+      },
+      "KeyJ": {
+        "file": "concatenated_audio.wav",
+        "start": 0.3035827664399093,
+        "end": 0.4107256235827664
+      },
+      "KeyK": {
+        "file": "concatenated_audio.wav",
+        "start": 1.0268027210884354,
+        "end": 1.20984126984127
+      },
+      "KeyL": {
+        "file": "concatenated_audio.wav",
+        "start": 0.8794784580498867,
+        "end": 1.0268027210884354
+      },
+      "KeyM": {
+        "file": "concatenated_audio.wav",
+        "start": 0.0,
+        "end": 0.15179138321995464
+      },
+      "KeyN": {
+        "file": "concatenated_audio.wav",
+        "start": 0.3035827664399093,
+        "end": 0.4107256235827664
+      },
+      "KeyO": {
+        "file": "concatenated_audio.wav",
+        "start": 0.0,
+        "end": 0.15179138321995464
+      },
+      "KeyP": {
+        "file": "concatenated_audio.wav",
+        "start": 0.15179138321995464,
+        "end": 0.3035827664399093
+      },
+      "KeyQ": {
+        "file": "concatenated_audio.wav",
+        "start": 0.15179138321995464,
+        "end": 0.3035827664399093
+      },
+      "KeyR": {
+        "file": "concatenated_audio.wav",
+        "start": 0.7009070294784581,
+        "end": 0.8794784580498867
+      },
+      "KeyS": {
+        "file": "concatenated_audio.wav",
+        "start": 0.8794784580498867,
+        "end": 1.0268027210884354
+      },
+      "KeyT": {
+        "file": "concatenated_audio.wav",
+        "start": 0.8794784580498867,
+        "end": 1.0268027210884354
+      },
+      "KeyU": {
+        "file": "concatenated_audio.wav",
+        "start": 1.20984126984127,
+        "end": 1.3928798185941043
+      },
+      "KeyV": {
+        "file": "concatenated_audio.wav",
+        "start": 0.41072562358276643,
+        "end": 0.5268027210884354
+      },
+      "KeyW": {
+        "file": "concatenated_audio.wav",
+        "start": 0.41072562358276643,
+        "end": 0.5268027210884354
+      },
+      "KeyX": {
+        "file": "concatenated_audio.wav",
+        "start": 0.7009070294784581,
+        "end": 0.8794784580498867
+      },
+      "KeyY": {
+        "file": "concatenated_audio.wav",
+        "start": 1.0268027210884354,
+        "end": 1.20984126984127
+      },
+      "KeyZ": {
+        "file": "concatenated_audio.wav",
+        "start": 0.8794784580498867,
+        "end": 1.0268027210884354
+      },
+      "Minus": {
+        "file": "concatenated_audio.wav",
+        "start": 0.8794784580498867,
+        "end": 1.0268027210884354
+      },
+      "NumLock": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "Numpad0": {
+        "file": "concatenated_audio.wav",
+        "start": 0.41072562358276643,
+        "end": 0.5268027210884354
+      },
+      "Numpad1": {
+        "file": "concatenated_audio.wav",
+        "start": 1.3928798185941043,
+        "end": 1.566984126984127
+      },
+      "Numpad2": {
+        "file": "concatenated_audio.wav",
+        "start": 0.15179138321995464,
+        "end": 0.3035827664399093
+      },
+      "Numpad3": {
+        "file": "concatenated_audio.wav",
+        "start": 0.0,
+        "end": 0.15179138321995464
+      },
+      "Numpad4": {
+        "file": "concatenated_audio.wav",
+        "start": 0.8794784580498867,
+        "end": 1.0268027210884354
+      },
+      "Numpad5": {
+        "file": "concatenated_audio.wav",
+        "start": 1.0268027210884354,
+        "end": 1.20984126984127
+      },
+      "Numpad6": {
+        "file": "concatenated_audio.wav",
+        "start": 1.20984126984127,
+        "end": 1.3928798185941043
+      },
+      "Numpad7": {
+        "file": "concatenated_audio.wav",
+        "start": 0.41072562358276643,
+        "end": 0.5268027210884354
+      },
+      "Numpad8": {
+        "file": "concatenated_audio.wav",
+        "start": 0.5268027210884354,
+        "end": 0.7009070294784581
+      },
+      "Numpad9": {
+        "file": "concatenated_audio.wav",
+        "start": 0.7009070294784581,
+        "end": 0.8794784580498867
+      },
+      "NumpadAdd": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "NumpadDecimal": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "NumpadDivide": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "NumpadEnter": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "NumpadMultiply": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "NumpadSubtract": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "PageDown": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "PageUp": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "Pause": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "Period": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "PrintScreen": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "Quote": {
+        "file": "concatenated_audio.wav",
+        "start": 1.0268027210884354,
+        "end": 1.20984126984127
+      },
+      "ScrollLock": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "Semicolon": {
+        "file": "concatenated_audio.wav",
+        "start": 1.20984126984127,
+        "end": 1.3928798185941043
+      },
+      "ShiftLeft": {
+        "file": "concatenated_audio.wav",
+        "start": 0.41072562358276643,
+        "end": 0.5268027210884354
+      },
+      "ShiftRight": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "Slash": {
+        "file": "concatenated_audio.wav",
+        "start": 1.566984126984127,
+        "end": 1.7232426303854875
+      },
+      "Space": {
+        "file": "concatenated_audio.wav",
+        "start": 1.7232426303854875,
+        "end": 1.879501133786848
+      },
+      "Tab": {
+        "file": "concatenated_audio.wav",
+        "start": 1.3928798185941043,
+        "end": 1.566984126984127
+      }
+    },
+    "declaredLicense": "CC BY 4.0",
+    "sourcePage": "https://mechvibes.com/sound-packs/apex-pro-tkl-by-kauankkj"
+  },
+  {
+    "id": "creamy-max-hicks",
+    "kind": "keyboard",
+    "name": "creamy · Max Hicks",
+    "originalName": "creamy",
+    "author": "Max Hicks",
+    "description": "some creamy keyboard i found on my recommended",
+    "archive": "r1-15e14bc3.zip",
+    "definitions": {
+      "Space": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.20121354166666666
+      },
+      "ShiftLeft": {
+        "file": "audio.ogg",
+        "start": 0.20121354166666666,
+        "end": 0.4627916666666667
+      },
+      "Enter": {
+        "file": "audio.ogg",
+        "start": 0.4627916666666667,
+        "end": 0.7143072916666666
+      },
+      "Backspace": {
+        "file": "audio.ogg",
+        "start": 0.7143072916666666,
+        "end": 0.975890625
+      },
+      "ShiftRight": {
+        "file": "audio.ogg",
+        "start": 0.20121354166666666,
+        "end": 0.4627916666666667
+      },
+      "Tab": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "CapsLock": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "AltLeft": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "MetaLeft": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "ControlLeft": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "AltRight": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "MetaRight": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "ContextMenu": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "ControlRight": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Backslash": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Delete": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "PageDown": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "End": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "PageUp": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Home": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Insert": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "PrintScreen": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "ScrollLock": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Pause": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "ArrowUp": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "ArrowDown": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "ArrowLeft": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "ArrowRight": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "NumLock": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "NumpadDivide": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "NumpadMultiply": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "NumpadSubtract": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Numpad7": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Numpad8": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Numpad9": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "NumpadAdd": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Numpad4": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Numpad5": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Numpad6": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Numpad1": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Numpad2": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Numpad3": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "NumpadEnter": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Numpad0": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "NumpadDecimal": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "Escape": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "F1": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "F2": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "F3": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "F4": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "F5": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "F6": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "F7": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "F8": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "F9": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "F10": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "F11": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "F12": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "KeyG": {
+        "file": "audio.ogg",
+        "start": 0.975890625,
+        "end": 1.1066822916666668
+      },
+      "KeyH": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyJ": {
+        "file": "audio.ogg",
+        "start": 1.27771875,
+        "end": 1.4185677083333332
+      },
+      "KeyK": {
+        "file": "audio.ogg",
+        "start": 1.4185677083333332,
+        "end": 1.559421875
+      },
+      "KeyL": {
+        "file": "audio.ogg",
+        "start": 1.559421875,
+        "end": 1.6801510416666667
+      },
+      "KeyF": {
+        "file": "audio.ogg",
+        "start": 1.6801510416666667,
+        "end": 1.8511822916666667
+      },
+      "KeyV": {
+        "file": "audio.ogg",
+        "start": 1.8511822916666667,
+        "end": 2.01215625
+      },
+      "KeyT": {
+        "file": "audio.ogg",
+        "start": 2.01215625,
+        "end": 2.1731302083333337
+      },
+      "KeyD": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyC": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyX": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyS": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyA": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyZ": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyQ": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyW": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyE": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyR": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyY": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyU": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyI": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyO": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyP": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "BracketLeft": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "BracketRight": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Quote": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Semicolon": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Slash": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Period": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Comma": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyM": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyN": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "KeyB": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Backquote": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Digit1": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Digit2": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Digit3": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Digit4": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Digit5": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Digit6": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Digit7": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Digit8": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Digit9": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Digit0": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Minus": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      },
+      "Equal": {
+        "file": "audio.ogg",
+        "start": 1.1066822916666668,
+        "end": 1.27771875
+      }
+    },
+    "declaredLicense": "MIT",
+    "sourcePage": "https://mechvibes.com/sound-packs/creamy"
+  },
+  {
+    "id": "hayyoth-keyboard",
+    "kind": "keyboard",
+    "name": "Hayyoth’s keyboard",
+    "originalName": "Hayyoth's keyboard",
+    "author": "М С",
+    "description": "Non official pack, that i ve made from hayyoth's first video https://www.youtube.com/watch?v=WLih6RtW_hE",
+    "archive": "r2-d4213869.zip",
+    "definitions": {
+      "KeyQ": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyW": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyE": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyR": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyT": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyY": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyU": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyI": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyO": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyP": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyA": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyS": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyD": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyF": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyG": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyH": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyJ": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyK": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyL": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyZ": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyX": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyC": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyV": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyB": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyN": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "KeyM": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Digit1": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Digit2": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Digit3": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Digit4": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Digit5": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Digit6": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Digit7": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Digit8": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Digit9": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Digit0": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Numpad7": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Numpad8": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Numpad9": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Numpad4": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Numpad5": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Numpad6": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Numpad1": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Numpad2": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Numpad3": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Numpad0": {
+        "file": "audio.ogg",
+        "start": 0.0,
+        "end": 0.18666666666666665
+      },
+      "Space": {
+        "file": "audio.ogg",
+        "start": 0.3582916666666667,
+        "end": 0.5267916666666667
+      },
+      "Minus": {
+        "file": "audio.ogg",
+        "start": 0.18666666666666665,
+        "end": 0.3582916666666667
+      },
+      "Equal": {
+        "file": "audio.ogg",
+        "start": 0.18666666666666665,
+        "end": 0.3582916666666667
+      },
+      "BracketLeft": {
+        "file": "audio.ogg",
+        "start": 0.18666666666666665,
+        "end": 0.3582916666666667
+      },
+      "BracketRight": {
+        "file": "audio.ogg",
+        "start": 0.18666666666666665,
+        "end": 0.3582916666666667
+      },
+      "Semicolon": {
+        "file": "audio.ogg",
+        "start": 0.18666666666666665,
+        "end": 0.3582916666666667
+      },
+      "Quote": {
+        "file": "audio.ogg",
+        "start": 0.18666666666666665,
+        "end": 0.3582916666666667
+      },
+      "Comma": {
+        "file": "audio.ogg",
+        "start": 0.18666666666666665,
+        "end": 0.3582916666666667
+      },
+      "Period": {
+        "file": "audio.ogg",
+        "start": 0.18666666666666665,
+        "end": 0.3582916666666667
+      },
+      "Slash": {
+        "file": "audio.ogg",
+        "start": 0.18666666666666665,
+        "end": 0.3582916666666667
+      },
+      "Backquote": {
+        "file": "audio.ogg",
+        "start": 0.18666666666666665,
+        "end": 0.3582916666666667
+      },
+      "Escape": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "Tab": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "CapsLock": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "ShiftLeft": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "ShiftRight": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "ControlLeft": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "MetaLeft": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "AltLeft": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "AltRight": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "MetaRight": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "ContextMenu": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "ControlRight": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "Enter": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "Backspace": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "Backslash": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "Delete": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "F1": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "F2": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "F3": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "F4": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "F5": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "F6": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "F7": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "F8": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "F9": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "F10": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "F11": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "F12": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "PrintScreen": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "ArrowLeft": {
+        "file": "audio.ogg",
+        "start": 0.3582916666666667,
+        "end": 0.5267916666666667
+      },
+      "ArrowUp": {
+        "file": "audio.ogg",
+        "start": 0.3582916666666667,
+        "end": 0.5267916666666667
+      },
+      "ArrowDown": {
+        "file": "audio.ogg",
+        "start": 0.3582916666666667,
+        "end": 0.5267916666666667
+      },
+      "ArrowRight": {
+        "file": "audio.ogg",
+        "start": 0.3582916666666667,
+        "end": 0.5267916666666667
+      },
+      "Insert": {
+        "file": "audio.ogg",
+        "start": 0.3582916666666667,
+        "end": 0.5267916666666667
+      },
+      "PageUp": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "PageDown": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "Home": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      },
+      "End": {
+        "file": "audio.ogg",
+        "start": 0.5267916666666667,
+        "end": 0.7011666666666666
+      }
+    },
+    "declaredLicense": "MIT",
+    "sourcePage": "https://mechvibes.com/sound-packs/hayyoth-s-keyboard"
+  }
+]

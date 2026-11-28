@@ -1,0 +1,21 @@
+cell.z licensing scope
+
+Required Notice: Copyright (c) 2026 zaron339-cell. cell.z additions and modifications.
+
+1. Original KuroCat code remains under the MIT License. The complete original
+   copyright and permission notice is preserved in LICENSES/KuroCat-MIT.txt.
+   Nothing in the cell.z terms removes the original MIT permissions from that code.
+
+2. Original cell.z software contributions and modifications are licensed under
+   PolyForm Noncommercial License 1.0.0. The complete terms are provided in
+   LICENSES/PolyForm-Noncommercial-1.0.0.txt and at
+   https://polyformproject.org/licenses/noncommercial/1.0.0.
+   Commercial use of those contributions requires a separate license.
+
+3. Artwork, icons, recordings, and other third-party material are excluded from
+   this software license grant. See LICENSES/ARTWORK.md and the notices accompanying
+   the relevant assets. Bundled recordings retain their MIT, CC BY 4.0 or CC0
+   terms; see LICENSES/audio/ATTRIBUTION.md.
+
+For provenance and the boundary between original and modified code, see NOTICE.md
+and the repository history. Unmodified upstream files retain their existing terms.

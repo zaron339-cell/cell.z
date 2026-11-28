@@ -1,0 +1,29 @@
+{
+  "name": "cell-z",
+  "version": "1.0.0",
+  "private": true,
+  "description": "cell.z desktop characters with keyboard and mouse feedback",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "test": "node --test tests/dita.test.mjs tests/chuniaochuang-state.test.mjs tests/dita-pose.test.mjs tests/dita-tuft.test.mjs tests/input-sounds.test.mjs tests/dita-rest.test.mjs tests/dita-blink.test.mjs",
+    "test:browser": "node tests/browser-final.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.2.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.7",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "playwright": "^1.65.1"
+  },
+  "license": "SEE LICENSE IN LICENSE"
+}

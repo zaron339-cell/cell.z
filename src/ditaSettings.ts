@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 zaron339-cell
+export interface DitaSettings {
+  showKeyLabels?: boolean;
+  manualPrivacy?: boolean;
+  mouseSoundEnabled?: boolean;
+  keyboardTone?: string;
+  mouseTone?: string;
+  keyboardVolume?: number;
+  mouseVolume?: number;
+}
+export const ditaSkin = { id: 'dita', name: 'dita', builtin: true, furColor: '#141314', eyeColorTop: '#c8f538' };
+export const chuniaochuangSkin = { ...ditaSkin, id: 'chuniaochuang', name: '初鸟创', accentColor: '#cb92bd' };
+export function effectivePrivacy(automatic: boolean, settings: DitaSettings): boolean {
+  return automatic || Boolean(settings.manualPrivacy);
+}
+export function volume(value: number | undefined): number {
+  return Number.isFinite(value) ? Math.max(0, Math.min(1, value!)) : 0.5;
+}

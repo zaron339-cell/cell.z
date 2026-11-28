@@ -1,0 +1,82 @@
+name: Windows installer and release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - name: Verify host and release version
+        env:
+          RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
+        run: |
+          if ($env:RUNNER_ARCH -ne 'X64') { throw 'Windows x64 runner required' }
+          if ((rustc -vV | Out-String) -notmatch 'host: x86_64-pc-windows-msvc') { throw 'Windows x64 Rust host required' }
+          node scripts/check-release-version.mjs $env:RELEASE_TAG
+          if ($LASTEXITCODE -ne 0) { throw 'Release versions do not match' }
+      - run: npm ci
+      - run: npm test
+        env:
+          CELLZ_REQUIRE_AUDIO: '1'
+      - run: node --test tests/release-version.test.mjs
+      - name: Build Windows x64 NSIS installer
+        run: npm run tauri:build -- --bundles nsis --ci
+      - name: Inspect and name release assets
+        run: ./scripts/prepare-release.ps1
+      - name: Test actual installation and license notices
+        run: ./scripts/test-installer.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cell.z-windows-x64-installer
+          path: dist-release/
+          if-no-files-found: error
+      - name: Publish verified installer
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          $existing = gh release view $env:RELEASE_TAG --json isDraft 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            if (-not ($existing | ConvertFrom-Json).isDraft) { throw 'This version is already published; use a new version tag.' }
+          } else {
+            @'
+          ## 下载和安装
+          下载 cell.z-windows-x64-setup.exe，双击后按提示安装，从开始菜单启动 cell.z。
+          适用于 Windows x64，需要 Microsoft Edge WebView2；缺少时安装器会引导下载。
+          包含五种键盘与三种鼠标音色，可在设置中选择和调整音量。
+
+          ## 许可
+          cell.z 新增代码和修改仅限非商业使用（PolyForm Noncommercial 1.0.0）。
+          原 KuroCat 代码保留 MIT 许可；角色和图标另有权利声明。
+          录音保留各自的 MIT、CC BY 4.0 或 CC0 许可，作者与来源声明随安装包附带。
+          下方 Source code 是供开发者使用的源码，不是软件安装包。
+          '@ | Set-Content release-notes.md -Encoding utf8
+            gh release create $env:RELEASE_TAG --draft --verify-tag --title "cell.z $env:RELEASE_TAG · Windows" --notes-file release-notes.md
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot create release draft' }
+          }
+          gh release upload $env:RELEASE_TAG dist-release/cell.z-windows-x64-setup.exe dist-release/cell.z-windows-x64-SHA256SUMS.txt --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Asset upload failed; release remains a draft' }
+          gh release edit $env:RELEASE_TAG --draft=false --latest
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot publish release' }
