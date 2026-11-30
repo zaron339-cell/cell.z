@@ -1,6 +1,8 @@
-import { type DitaSettings } from './ditaSettings';
+import { gamepadLightMode, type DitaSettings } from './ditaSettings';
 import { inputAudio } from './inputAudio';
 import './style.css';
+import { GamepadDiagram } from './gamepadDiagram';
+import { browserGamepadSamples, GamepadFeedback, type GamepadPreference, type GamepadSample } from './gamepad';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -43,6 +45,7 @@ interface AppSettings extends DitaSettings {
   alwaysOnTop: boolean;
   clickThroughLocked: boolean;
   showKeyBubbles: boolean;
+  gamepadType?: GamepadPreference;
   soundEnabled: boolean;
   typingSoundEnabled?: boolean;
   autostart: boolean;
@@ -51,7 +54,6 @@ interface AppSettings extends DitaSettings {
   mcpPort: number;
   keyboardLayout: KeyboardLayoutId;
   keyboardOrientation: KeyboardOrientation;
-  privacyPasswordGuard: boolean;
   tailKeyMode: TailKeyMode;
   tailKeyIds: string[];
   obsEnabled?: boolean;
@@ -68,13 +70,12 @@ interface AppSettings extends DitaSettings {
 }
 
 type InputEvent =
-  | { kind: 'keyDown'; vk: number; scan: number; repeat: boolean }
+  | { kind: 'keyDown'; vk: number; scan: number; repeat: boolean; injected?: boolean }
   | { kind: 'keyUp'; vk: number; scan: number }
   | { kind: 'mouseDown'; button: string }
   | { kind: 'mouseUp'; button: string }
   | { kind: 'mouseWheel'; delta: number }
-  | { kind: 'mouseMove'; x: number; y: number; nx: number; ny: number }
-  | { kind: 'privacyTyping' };
+  | { kind: 'mouseMove'; x: number; y: number; nx: number; ny: number };
 
 interface WindowCursorInfo {
   relX: number;
@@ -153,6 +154,7 @@ let settings: AppSettings = {
   alwaysOnTop: true,
   clickThroughLocked: false,
   showKeyBubbles: true,
+  gamepadType: 'auto',
   soundEnabled: true,
   typingSoundEnabled: false,
   autostart: false,
@@ -161,7 +163,6 @@ let settings: AppSettings = {
   mcpPort: 27420,
   keyboardLayout: '65',
   keyboardOrientation: 'cat',
-  privacyPasswordGuard: true,
   tailKeyMode: 'smart',
   tailKeyIds: [...DEFAULT_TAIL_KEY_IDS],
   liveCaptureEnabled: false,
@@ -183,6 +184,7 @@ let canvas3dContextMenuListener: ((e: MouseEvent) => void) | null = null;
 let canvas3dDblClickListener: (() => void) | null = null;
 let canvas3dDirty = false;
 let settingsPatchSeq = 0;
+const gamepadSelect = document.querySelector<HTMLSelectElement>('#gamepad-type');
 const menuEl = document.getElementById('context-menu') as HTMLDivElement;
 const breedPillsEl = document.getElementById('breed-pills') as HTMLDivElement;
 const scaleSliderEl = document.getElementById('scale-slider') as HTMLInputElement;
@@ -217,7 +219,6 @@ const IDLE_3D_DISPOSE_MS = 8000;
 let webgl3dUnavailable = false;
 let isWin7Ulw = false;
 let active3d = false;
-let privacyActive = false;
 let gameActive = false;
 
 const agentCompanion = new AgentCompanionController({
@@ -370,7 +371,8 @@ function syncEngine3DState(): void {
   engine3d.setGameActive(gameActive);
   engine3d.setKeyboardConfig(kbLayout, kbOrient);
   engine3d.setTailKeyConfig(tailMode, tailIds);
-  engine3d.setPrivacyMode(privacyActive || Boolean(settings.manualPrivacy));
+  engine3d.setPrivacyMode(Boolean(settings.manualPrivacy));
+  engine3d.setGamepadMode(engine.gamepadMode);
   engine3d.setFpsCap(settings.fpsCap === 30 ? 30 : 0);
   engine3d.setPeekEdge(engine.getPeekEdge());
   engine3d.resize();
@@ -543,8 +545,8 @@ function syncMenuUI(): void {
     const el = document.getElementById(id);
     if (el) el.textContent = on ? '✓' : '';
   };
-  setCheck('chk-privacy', settings.privacyPasswordGuard !== false);
   setCheck('chk-bubbles', settings.showKeyBubbles);
+  if (gamepadSelect) gamepadSelect.value = settings.gamepadType ?? 'auto';
   setCheck('chk-lock', settings.clickThroughLocked);
   setCheck('chk-sound', settings.soundEnabled);
   setCheck('chk-typing-sound', Boolean(settings.typingSoundEnabled));
@@ -650,8 +652,9 @@ function syncMenuUI(): void {
   engine.showKeyLabels = settings.showKeyLabels !== false;
   engine3d?.setKeyLabels(settings.showKeyLabels !== false);
   inputAudio.settings = settings;
-  inputAudio.muted = privacyActive || Boolean(settings.manualPrivacy);
+  inputAudio.muted = Boolean(settings.manualPrivacy);
   engine.setPrivacyMode(inputAudio.muted);
+  engine.setGamepadAppearance(settings.gamepadHeadset !== false, gamepadLightMode(settings));
   engine3d?.setPrivacyMode(inputAudio.muted);
   agentCompanion.setPrivacyMode(inputAudio.muted);
   engine.showKeyBubbles = settings.showKeyBubbles;
@@ -1376,6 +1379,10 @@ async function bootstrap(): Promise<void> {
     return (normX * 2 - 1) * 0.35;
   };
 
+  gamepadSelect?.addEventListener('change', () => {
+    void applySettingsPatch({ gamepadType: gamepadSelect.value as GamepadPreference });
+  });
+
   await listen<InputEvent>('kuro-input', (ev) => {
     const p = ev.payload;
     switch (p.kind) {
@@ -1390,6 +1397,8 @@ async function bootstrap(): Promise<void> {
           }
           break;
         }
+        if (!engine.acceptKeyboardInput(p.repeat, p.injected)) break;
+        engine3d?.setGamepadMode(engine.gamepadMode);
         if (!p.repeat && settings.typingSoundEnabled) {
           inputAudio.play('keyboard', false, p.vk);
         }
@@ -1445,20 +1454,75 @@ async function bootstrap(): Promise<void> {
         if (active3d && engine3d) engine3d.onMouseWheel(p.delta);
         else engine.onMouseWheel(p.delta);
         break;
-      case 'privacyTyping':
-        if (active3d && engine3d) engine3d.onPrivacyTyping();
-        else engine.onPrivacyTyping();
-        break;
     }
   });
 
-  await listen<boolean>('kuro-privacy', (ev) => {
-    privacyActive = Boolean(ev.payload);
-    inputAudio.muted = privacyActive || Boolean(settings.manualPrivacy);
-    engine.setPrivacyMode(inputAudio.muted);
-    engine3d?.setPrivacyMode(inputAudio.muted);
-    agentCompanion.setPrivacyMode(inputAudio.muted);
+  const nativeGamepadFeedback = new GamepadFeedback();
+  const browserGamepadFeedback = new GamepadFeedback();
+  let nativeGamepadsConnected = false;
+  const diagram = new GamepadDiagram(document.querySelector<HTMLElement>('#desktop-gamepad')!);
+  let diagramWindowWorking = true;
+  let lastDiagramFrame = '';
+  let syncingDiagram = false;
+  const gamepadFeedbackVisible = () =>
+    settings.showKeyBubbles && !settings.manualPrivacy && !tailPickerOpen;
+  const showGamepadPresses = (presses: string[]) => {
+    const renderer = active3d && engine3d ? engine3d : engine;
+    renderer.onGamepadPresses(presses);
+  };
+
+  await listen<GamepadSample[]>('kuro-gamepads', ({ payload }) => {
+    nativeGamepadsConnected = payload.length > 0;
+    const presses = nativeGamepadFeedback.update(
+      payload, settings.gamepadType ?? 'auto', gamepadFeedbackVisible(),
+    );
+    if (nativeGamepadsConnected) {
+      engine.trackGamepad(nativeGamepadFeedback.active,
+        tailPickerOpen ? undefined : nativeGamepadFeedback.poseInput);
+      engine3d?.setGamepadMode(engine.gamepadMode);
+      showGamepadPresses(presses);
+    }
   });
+  if (isWindowsPlatform()) {
+    void invoke('start_gamepad_polling').catch(() => {});
+  }
+  window.setInterval(() => {
+    const presses = browserGamepadFeedback.update(
+      browserGamepadSamples(), settings.gamepadType ?? 'auto',
+      !nativeGamepadsConnected && gamepadFeedbackVisible(),
+    );
+    const feedback = nativeGamepadsConnected ? nativeGamepadFeedback : browserGamepadFeedback;
+    engine.trackGamepad(feedback.active, tailPickerOpen ? undefined : feedback.poseInput);
+    engine3d?.setGamepadMode(engine.gamepadMode);
+    if (!nativeGamepadsConnected) {
+      showGamepadPresses(presses);
+    }
+    const state = feedback.diagram;
+    const display = state && engine.gamepadMode && settings.showGamepadDiagram !== false && !settings.manualPrivacy && !tailPickerOpen
+      ? { ...state, family: !settings.gamepadType || settings.gamepadType === 'auto' ? state.detectedFamily : settings.gamepadType }
+      : null;
+    if (!diagramWindowWorking) {
+      diagram.setColors(settings);
+      diagram.render(display);
+      return;
+    }
+    const frame = display ? {
+      state: { ...display, axes: display.axes.map(axis => Math.round(axis * 20) / 20) },
+      gamepadShellColor: settings.gamepadShellColor ?? null,
+      gamepadPressedColor: settings.gamepadPressedColor ?? null,
+    } : null;
+    const signature = JSON.stringify([frame, settings.gamepadDiagramLocked]);
+    if ((!frame && lastDiagramFrame === '') || signature === lastDiagramFrame || syncingDiagram) return;
+    lastDiagramFrame = signature;
+    syncingDiagram = true;
+    void invoke<boolean>('sync_gamepad_diagram', { frame })
+      .then(supported => { diagramWindowWorking = supported; })
+      .catch(error => {
+        diagramWindowWorking = false;
+        console.warn('Controller diagram window unavailable:', error);
+      })
+      .finally(() => { syncingDiagram = false; });
+  }, 16);
 
   await listen<AgentCompanionEvent>('kuro-agent-event', (ev) => {
     agentCompanion.handleEvent(ev.payload);
@@ -1896,9 +1960,6 @@ async function bootstrap(): Promise<void> {
     }
 
     switch (target.dataset.action) {
-      case 'toggle-privacy':
-        void applySettingsPatch({ privacyPasswordGuard: !(settings.privacyPasswordGuard !== false) });
-        break;
       case 'toggle-bubbles':
         void applySettingsPatch({ showKeyBubbles: !settings.showKeyBubbles });
         break;

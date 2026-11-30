@@ -10,8 +10,10 @@ export default defineConfig({
       input: {
         main: path.resolve(__dirname, 'index.html'),
         menu: path.resolve(__dirname, 'menu.html'),
+        gamepad: path.resolve(__dirname, 'gamepad-overlay.html'),
         obs: path.resolve(__dirname, 'obs.html'),
         dita: path.resolve(__dirname, 'dita-preview.html'),
+        ditaLighting: path.resolve(__dirname, 'dita-lighting-review.html'),
       },
     },
   },

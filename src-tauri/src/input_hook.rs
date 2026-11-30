@@ -14,6 +14,7 @@ pub enum InputEvent {
         vk: u32,
         scan: u32,
         repeat: bool,
+        injected: bool,
     },
     KeyUp {
         vk: u32,
@@ -34,7 +35,6 @@ pub enum InputEvent {
         nx: f64,
         ny: f64,
     },
-    PrivacyTyping,
 }
 
 #[allow(dead_code)]
@@ -44,6 +44,7 @@ enum KeySource {
     Primary = 0, // Windows WH_KEYBOARD_LL or macOS CGEventTap
     Hid = 1,     // macOS IOHIDManager (Karabiner VirtualHIDKeyboard / external BT keyboards)
     AppKit = 2,  // macOS NSEvent global monitor (Accessibility-backed passive fallback, #63)
+    WindowsInjected = 3,
 }
 
 enum RawHookMsg {
@@ -70,11 +71,6 @@ static HOOK_TX: OnceLock<mpsc::Sender<RawHookMsg>> = OnceLock::new();
 static KEY_EVENTS_RECEIVED: AtomicU64 = AtomicU64::new(0);
 static ALT_HELD: AtomicBool = AtomicBool::new(false);
 static HOOKS_PAUSED: AtomicBool = AtomicBool::new(false);
-static PASSWORD_PRIVACY_ACTIVE: AtomicBool = AtomicBool::new(false);
-
-pub fn set_password_privacy_active(active: bool) {
-    PASSWORD_PRIVACY_ACTIVE.store(active, Ordering::SeqCst);
-}
 #[cfg(windows)]
 static WIN_HOOK_TID: AtomicU32 = AtomicU32::new(0);
 #[cfg(windows)]
@@ -527,29 +523,18 @@ pub fn start_global_hooks(app: AppHandle) {
                         if is_alt_vk(vk) {
                             ALT_HELD.store(true, Ordering::Relaxed);
                         }
-                        if PASSWORD_PRIVACY_ACTIVE.load(Ordering::Relaxed) {
-                            // Zero password keystrokes leave Rust — only emit a content-less privacy pulse!
-                            if let Some(repeat) = dedup.on_key_down(vk, source, Instant::now()) {
-                                if !repeat {
-                                    emit_input(&app, InputEvent::PrivacyTyping);
-                                }
-                            }
-                            continue;
-                        }
-                        if let Some(repeat) = dedup.on_key_down(vk, source, Instant::now()) {
+                        let injected = source == KeySource::WindowsInjected;
+                        let channel = if injected { KeySource::Primary } else { source };
+                        if let Some(repeat) = dedup.on_key_down(vk, channel, Instant::now()) {
                             if !repeat {
                                 KEY_EVENTS_RECEIVED.fetch_add(1, Ordering::Relaxed);
                             }
-                            emit_input(&app, InputEvent::KeyDown { vk, scan, repeat });
+                            emit_input(&app, InputEvent::KeyDown { vk, scan, repeat, injected });
                         }
                     }
                     RawHookMsg::KeyUp { vk, scan, source } => {
                         if is_alt_vk(vk) {
                             ALT_HELD.store(false, Ordering::Relaxed);
-                        }
-                        if PASSWORD_PRIVACY_ACTIVE.load(Ordering::Relaxed) {
-                            let _ = dedup.on_key_up(vk, source);
-                            continue;
                         }
                         if dedup.on_key_up(vk, source) {
                             emit_input(&app, InputEvent::KeyUp { vk, scan });
@@ -692,7 +677,8 @@ fn normalize_screen_point(_x: i32, _y: i32) -> (f64, f64) {
 #[cfg(windows)]
 unsafe extern "system" fn keyboard_hook_proc(code: i32, wparam: usize, lparam: isize) -> isize {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        CallNextHookEx, KBDLLHOOKSTRUCT, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP,
+        CallNextHookEx, KBDLLHOOKSTRUCT, LLKHF_INJECTED, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN,
+        WM_SYSKEYUP,
     };
 
     if code >= 0 {
@@ -710,7 +696,11 @@ unsafe extern "system" fn keyboard_hook_proc(code: i32, wparam: usize, lparam: i
                     let _ = tx.send(RawHookMsg::KeyDown {
                         vk: mapped_vk,
                         scan: kb.scanCode,
-                        source: KeySource::Primary,
+                        source: if (kb.flags & LLKHF_INJECTED) != 0 {
+                            KeySource::WindowsInjected
+                        } else {
+                            KeySource::Primary
+                        },
                     });
                 }
                 WM_KEYUP | WM_SYSKEYUP => {

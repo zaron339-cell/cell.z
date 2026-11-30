@@ -1,6 +1,7 @@
-import { ditaSkin, chuniaochuangSkin, type DitaSettings } from './ditaSettings';
+import { ditaSkin, chuniaochuangSkin, gamepadLightMode, type DitaSettings, type GamepadLightMode } from './ditaSettings';
 import { inputAudio, populateAudioOptions } from './inputAudio';
 import './style.css';
+import { type GamepadPreference } from './gamepad';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { DEFAULT_TAIL_KEY_IDS, type KeyboardOrientation, type TailKeyMode } from './catEngine';
@@ -23,6 +24,7 @@ interface AppSettings extends DitaSettings {
   alwaysOnTop: boolean;
   clickThroughLocked: boolean;
   showKeyBubbles: boolean;
+  gamepadType?: GamepadPreference;
   soundEnabled: boolean;
   typingSoundEnabled?: boolean;
   autostart: boolean;
@@ -31,7 +33,6 @@ interface AppSettings extends DitaSettings {
   mcpPort: number;
   keyboardLayout: KeyboardLayoutId;
   keyboardOrientation: KeyboardOrientation;
-  privacyPasswordGuard: boolean;
   tailKeyMode: TailKeyMode;
   tailKeyIds: string[];
   obsEnabled: boolean;
@@ -72,7 +73,7 @@ interface AdminStatus {
   macInputDiag?: boolean;
 }
 
-type MenuTabId = 'appearance' | 'interact' | 'system';
+type MenuTabId = 'appearance' | 'interact' | 'sound' | 'system';
 
 let settings: AppSettings = {
   x: null,
@@ -82,6 +83,7 @@ let settings: AppSettings = {
   alwaysOnTop: true,
   clickThroughLocked: false,
   showKeyBubbles: true,
+  gamepadType: 'auto',
   soundEnabled: true,
   typingSoundEnabled: false,
   autostart: false,
@@ -90,7 +92,6 @@ let settings: AppSettings = {
   mcpPort: 27420,
   keyboardLayout: '65',
   keyboardOrientation: 'cat',
-  privacyPasswordGuard: true,
   tailKeyMode: 'smart',
   tailKeyIds: [...DEFAULT_TAIL_KEY_IDS],
   obsEnabled: false,
@@ -115,6 +116,13 @@ let cachedUpdateInfo: UpdateInfo | null = null;
 let updateBusy = false;
 let activeTab: MenuTabId = 'appearance';
 let settingsPatchSeq = 0;
+const gamepadSelect = document.querySelector<HTMLSelectElement>('#gamepad-type');
+const gamepadHeadset = document.querySelector<HTMLInputElement>('#gamepad-headset');
+const gamepadLight = document.querySelector<HTMLSelectElement>('#gamepad-light');
+const diagramLock = document.querySelector<HTMLInputElement>('#gamepad-diagram-lock');
+const showDiagram = document.querySelector<HTMLInputElement>('#show-gamepad-diagram');
+const shellColor = document.querySelector<HTMLSelectElement>('#gamepad-shell-color');
+const pressedColor = document.querySelector<HTMLSelectElement>('#gamepad-pressed-color');
 let adminStatus: AdminStatus = { supported: false, elevated: false, macInputDiag: false };
 
 const menuEl = document.getElementById('context-menu') as HTMLDivElement;
@@ -262,8 +270,17 @@ function syncUI(): void {
     lockKbdEl.textContent = isMacPlatform() ? 'Option' : 'Alt';
   }
 
-  setToggleSwitch('sw-privacy', settings.privacyPasswordGuard !== false);
   setToggleSwitch('sw-bubbles', settings.showKeyBubbles);
+  if (gamepadSelect) gamepadSelect.value = settings.gamepadType ?? 'auto';
+  if (diagramLock) diagramLock.checked = Boolean(settings.gamepadDiagramLocked);
+  if (showDiagram) showDiagram.checked = settings.showGamepadDiagram !== false;
+  if (shellColor) shellColor.value = settings.gamepadShellColor || 'mist';
+  if (pressedColor) pressedColor.value = settings.gamepadPressedColor || 'green';
+  if (gamepadHeadset) gamepadHeadset.checked = settings.gamepadHeadset !== false;
+  if (gamepadLight) {
+    gamepadLight.value = gamepadLightMode(settings);
+    gamepadLight.disabled = settings.gamepadHeadset === false;
+  }
   setToggleSwitch('sw-lock', settings.clickThroughLocked);
   setToggleSwitch('sw-sound', settings.soundEnabled);
   setToggleSwitch('sw-typing-sound', Boolean(settings.typingSoundEnabled));
@@ -627,7 +644,7 @@ async function bootstrap(): Promise<void> {
     const tabBtn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-tab]');
     if (tabBtn) {
       const next = tabBtn.dataset.tab;
-      if (next === 'appearance' || next === 'interact' || next === 'system') {
+      if (next === 'appearance' || next === 'interact' || next === 'sound' || next === 'system') {
         switchTab(next);
       }
       return;
@@ -705,9 +722,6 @@ async function bootstrap(): Promise<void> {
       }
 
       switch (target.dataset.action) {
-        case 'toggle-privacy':
-          void applySettingsPatch({ privacyPasswordGuard: !(settings.privacyPasswordGuard !== false) });
-          break;
         case 'toggle-bubbles':
           void applySettingsPatch({ showKeyBubbles: !settings.showKeyBubbles });
           break;
@@ -806,6 +820,28 @@ async function bootstrap(): Promise<void> {
     });
   });
 
+  diagramLock?.addEventListener('change', () => {
+    void applySettingsPatch({ gamepadDiagramLocked: diagramLock.checked });
+  });
+  showDiagram?.addEventListener('change', () => {
+    void applySettingsPatch({ showGamepadDiagram: showDiagram.checked });
+  });
+  shellColor?.addEventListener('change', () => {
+    void applySettingsPatch({ gamepadShellColor: shellColor.value });
+  });
+  pressedColor?.addEventListener('change', () => {
+    void applySettingsPatch({ gamepadPressedColor: pressedColor.value });
+  });
+  gamepadHeadset?.addEventListener('change', () => {
+    void applySettingsPatch({ gamepadHeadset: gamepadHeadset.checked });
+  });
+  gamepadLight?.addEventListener('change', () => {
+    void applySettingsPatch({ gamepadLightMode: gamepadLight.value as GamepadLightMode });
+  });
+  gamepadSelect?.addEventListener('change', () => {
+    void applySettingsPatch({ gamepadType: gamepadSelect.value as GamepadPreference });
+  });
+
   if (langSelectEl) {
     langSelectEl.addEventListener('change', () => {
       void initReadyPromise.then(() => {
@@ -855,7 +891,7 @@ async function bootstrap(): Promise<void> {
     const qBreed = params.get('breed');
     if (qBreed) settings.catBreed = qBreed;
     const qTab = params.get('tab');
-    if (qTab === 'appearance' || qTab === 'interact' || qTab === 'system') activeTab = qTab;
+    if (qTab === 'appearance' || qTab === 'interact' || qTab === 'sound' || qTab === 'system') activeTab = qTab;
     catList = [...DEFAULT_BUILTIN_CATS];
   }
   syncUI();
@@ -999,9 +1035,7 @@ async function bootstrap(): Promise<void> {
 void bootstrap();
 
 function syncDitaControls(): void {
-  const host = document.getElementById('dita-settings');
-  if (!host) return;
-  host.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-dita]').forEach(el => {
+  menuEl.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-dita]').forEach(el => {
     const key = el.dataset.dita as keyof DitaSettings;
     const val = settings[key];
     if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = key === 'showKeyLabels' ? val !== false : Boolean(val);
@@ -1011,7 +1045,7 @@ function syncDitaControls(): void {
   inputAudio.settings = settings;
   inputAudio.muted = Boolean(settings.manualPrivacy);
 }
-document.getElementById('dita-settings')?.addEventListener('change', ev => {
+menuEl.addEventListener('change', ev => {
   const el = ev.target as HTMLInputElement;
   if (!el.dataset.dita) return;
   const value = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;

@@ -1,8 +1,21 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (c) 2026 zaron339-cell
+export type GamepadLightMode = 'original' | 'yellow' | 'rainbow';
+
+export function gamepadLightMode(settings: DitaSettings): GamepadLightMode {
+  return settings.gamepadLightMode ?? (settings.gamepadRgb ? 'rainbow' : 'yellow');
+}
+
 export interface DitaSettings {
   showKeyLabels?: boolean;
   manualPrivacy?: boolean;
+  gamepadHeadset?: boolean;
+  gamepadRgb?: boolean;
+  gamepadLightMode?: GamepadLightMode | null;
+  showGamepadDiagram?: boolean;
+  gamepadDiagramLocked?: boolean;
+  gamepadShellColor?: string | null;
+  gamepadPressedColor?: string | null;
   mouseSoundEnabled?: boolean;
   keyboardTone?: string;
   mouseTone?: string;
@@ -11,9 +24,6 @@ export interface DitaSettings {
 }
 export const ditaSkin = { id: 'dita', name: 'dita', builtin: true, furColor: '#141314', eyeColorTop: '#c8f538' };
 export const chuniaochuangSkin = { ...ditaSkin, id: 'chuniaochuang', name: '初鸟创', accentColor: '#cb92bd' };
-export function effectivePrivacy(automatic: boolean, settings: DitaSettings): boolean {
-  return automatic || Boolean(settings.manualPrivacy);
-}
 export function volume(value: number | undefined): number {
   return Number.isFinite(value) ? Math.max(0, Math.min(1, value!)) : 0.5;
 }

@@ -377,39 +377,6 @@
       "height": 44
     },
     {
-      "index": 46,
-      "sourceIndex": 52,
-      "file": "rest-layer-46.png",
-      "kind": "open-eyes",
-      "opacity": 255,
-      "x": 531,
-      "y": 522,
-      "width": 278,
-      "height": 40
-    },
-    {
-      "index": 147,
-      "sourceIndex": 53,
-      "file": "rest-layer-147.png",
-      "kind": "normal-face",
-      "opacity": 255,
-      "x": 534,
-      "y": 465,
-      "width": 249,
-      "height": 25
-    },
-    {
-      "index": 148,
-      "sourceIndex": 54,
-      "file": "rest-layer-148.png",
-      "kind": "closed-eyes",
-      "opacity": 255,
-      "x": 549,
-      "y": 560,
-      "width": 248,
-      "height": 37
-    },
-    {
       "index": 47,
       "sourceIndex": 55,
       "file": "rest-layer-47.png",
@@ -441,6 +408,39 @@
       "y": 557,
       "width": 179,
       "height": 35
+    },
+    {
+      "index": 46,
+      "sourceIndex": 52,
+      "file": "rest-layer-46.png",
+      "kind": "open-eyes",
+      "opacity": 255,
+      "x": 531,
+      "y": 522,
+      "width": 278,
+      "height": 40
+    },
+    {
+      "index": 147,
+      "sourceIndex": 53,
+      "file": "rest-layer-147.png",
+      "kind": "normal-face",
+      "opacity": 255,
+      "x": 534,
+      "y": 465,
+      "width": 249,
+      "height": 25
+    },
+    {
+      "index": 148,
+      "sourceIndex": 54,
+      "file": "rest-layer-148.png",
+      "kind": "closed-eyes",
+      "opacity": 255,
+      "x": 549,
+      "y": 560,
+      "width": 248,
+      "height": 37
     }
   ]
 }

@@ -25,6 +25,8 @@ try {
  const rest=await drawn();
  assert.ok(rest.some(s=>s.includes('rest-layer-145.png')),'rest normal mouth must be visible');
  for(const index of [9,11,13,23,25,27,39,40,46,47,48,49,147])assert.ok(rest.some(s=>s.includes(`rest-layer-${index}.png`)),`rest body/clothes/tuft/arms/face ${index} should render`);
+ const eyeStack=rest.flatMap(src=>src.match(/rest-layer-(46|47|48|49)\.png$/)?.[1]??[]);
+ assert.deepEqual(eyeStack,['47','48','49','46'],'rest draws iris color, iris line art and pupils underneath the upper lashes');
  assert.ok(rest.every(s=>!s.includes('current-layer-')),'whole rest rig replaces the active character');
  await page.locator('.stage').screenshot({path:artifact('dita-rest-preview.png')});
  const before=await page.evaluate(()=>window.ditaPreview.engine.lastMouseNX);

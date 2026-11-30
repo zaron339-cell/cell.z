@@ -34,5 +34,10 @@ for index,layer in enumerate(psd.descendants()):
  save(im,{46:146,48:248,49:249,50:250,51:145,52:46,53:147,54:148,55:47,56:48,57:49}.get(index,index),kind)
 ornament=next(e for e in entries if e['index']==28);entries.remove(ornament)
 entries.insert(next(i for i,e in enumerate(entries) if e['index']==33),ornament)
+# Draw the moving iris and pupil layers below the upper lashes in the rest pose.
+eye_layers=[e for e in entries if e['kind'] in ('eyes','pupils')]
+entries=[e for e in entries if e['kind'] not in ('eyes','pupils')]
+lash_index=next(i for i,e in enumerate(entries) if e['kind']=='open-eyes')
+entries[lash_index:lash_index]=eye_layers
 (out/'rest.json').write_text(json.dumps(dict(source=source.name,sha256=hashlib.sha256(source.read_bytes()).hexdigest(),layers=entries),ensure_ascii=False,indent=2),encoding='utf-8')
 print('Exported complete rest body, clothes, arms, face and tuft:',len(entries))

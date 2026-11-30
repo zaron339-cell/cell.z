@@ -1187,9 +1187,8 @@ html.win7-ulw-mode .floating-side-menu.scheme-a-menu {
   display: block;
 }
 
-/* 3-Tab Segmented Bar */
-.scheme-a-menu .menu-tabs.menu-tabs-3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.scheme-a-menu .menu-tabs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3px;
   padding: 3px;
   margin: 0 0 8px;
@@ -1611,6 +1610,25 @@ html.win7-ulw-mode .floating-side-menu.scheme-a-menu {
   flex-shrink: 0;
 }
 
+.gamepad-select {
+  max-width: 55%;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: #1b1e25;
+  color: #eceef2;
+  font: inherit;
+}
+
+.gamepad-select:focus-visible {
+  outline: 2px solid #c8f538;
+  outline-offset: 2px;
+}
+
+.gamepad-inline-row {
+  justify-content: space-between;
+}
+
 .lang-select {
   width: 100%;
   appearance: none;
@@ -1859,12 +1877,12 @@ html.win7-ulw-mode .scheme-a-menu #collar-row {
 }
 
 /* Recorded input sound controls fit the compact native settings window. */
-#dita-settings .setting-row { min-height: 38px; gap: 10px; }
-#dita-settings .setting-row > span:first-child { flex-shrink: 0; }
-#dita-settings .input-tone-controls { display: flex; gap: 6px; align-items: center; min-width: 0; }
-#dita-settings select { width: 145px; min-width: 0; padding: 5px 6px; color: inherit; background: #292c31; border: 1px solid #44474c; border-radius: 7px; }
-#dita-settings button { flex-shrink: 0; padding: 5px 8px; color: inherit; background: #292c31; border: 1px solid #44474c; border-radius: 7px; cursor: pointer; }
-#dita-settings input[type=range] { width: 145px; accent-color: var(--accent, #c8f538); }
+:is(#dita-settings, #input-audio-settings) .setting-row { min-height: 38px; gap: 10px; }
+:is(#dita-settings, #input-audio-settings) .setting-row > span:first-child { flex-shrink: 0; }
+#input-audio-settings .input-tone-controls { display: flex; gap: 6px; align-items: center; min-width: 0; }
+#input-audio-settings select { width: 145px; min-width: 0; padding: 5px 6px; color: inherit; background: #292c31; border: 1px solid #44474c; border-radius: 7px; }
+#input-audio-settings button { flex-shrink: 0; padding: 5px 8px; color: inherit; background: #292c31; border: 1px solid #44474c; border-radius: 7px; cursor: pointer; }
+#input-audio-settings input[type=range] { width: 145px; accent-color: var(--accent, #c8f538); }
 #dita-settings input[type=checkbox] { accent-color: var(--accent, #c8f538); }
 #dita-settings .input-audio-hint { font-size: 11px; line-height: 1.6; opacity: .6; margin: 2px 0 8px; }
 
@@ -1905,3 +1923,32 @@ html.menu-window-mode,body.menu-window-body {background:#f5f4f1!important;color:
 .scheme-a-menu input[type=checkbox]::after {content:'';position:absolute;width:19px;height:19px;left:3px;top:3px;border-radius:50%;background:#fff;}
 .scheme-a-menu input[type=checkbox]:checked::after {left:20px;}
 .scheme-a-menu .menu-card {color:#222;}
+
+html.menu-window-mode { color-scheme: light; }
+.scheme-a-menu .seg-control,
+.scheme-a-menu .card-chip,
+.scheme-a-menu .port-pill,
+.scheme-a-menu .live-guide-hint {
+  color: #555;
+  background: #f5f4f1;
+  border-color: #ddd;
+}
+.scheme-a-menu .tab-footer { grid-column: 1 / -1; grid-row: 3; }
+
+@media (max-width: 620px) {
+  .scheme-a-menu {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 52px auto minmax(0, 1fr) 50px;
+  }
+
+  .scheme-a-menu .menu-tabs {
+    flex-direction: row;
+    padding: 6px 12px !important;
+  }
+
+  .scheme-a-menu .menu-tab-btn { flex: 1 !important; justify-content: center; }
+  .scheme-a-menu .tab-body { grid-column: 1; grid-row: 3; padding: 14px !important; }
+  .scheme-a-menu .tab-footer { grid-row: 4; }
+  .scheme-a-menu .setting-row { flex-wrap: wrap; }
+  .scheme-a-menu #input-audio-settings select { width: min(145px, 36vw); }
+}

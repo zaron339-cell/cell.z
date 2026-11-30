@@ -13,10 +13,6 @@ fn default_mcp_enabled() -> bool {
     true
 }
 
-fn default_privacy_password_guard() -> bool {
-    true
-}
-
 fn default_mcp_port() -> u16 {
     27420
 }
@@ -188,6 +184,26 @@ pub fn normalize_tail_key_ids(raw: &[String]) -> Vec<String> {
     out
 }
 
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum GamepadType {
+    Xbox,
+    PlayStation,
+    Nintendo,
+    Generic,
+    #[default]
+    #[serde(other)]
+    Auto,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum GamepadLightMode {
+    Original,
+    Yellow,
+    Rainbow,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppSettings {
@@ -220,6 +236,24 @@ pub struct AppSettings {
     pub always_on_top: bool,
     pub click_through_locked: bool,
     pub show_key_bubbles: bool,
+    #[serde(default)]
+    pub gamepad_type: GamepadType,
+    #[serde(default = "dita_true")]
+    pub gamepad_headset: bool,
+    #[serde(default)]
+    pub gamepad_rgb: bool,
+    #[serde(default)]
+    pub gamepad_light_mode: Option<GamepadLightMode>,
+    #[serde(default = "dita_true")]
+    pub show_gamepad_diagram: bool,
+    #[serde(default)]
+    pub gamepad_diagram_locked: bool,
+    #[serde(default)]
+    pub gamepad_shell_color: Option<String>,
+    #[serde(default)]
+    pub gamepad_pressed_color: Option<String>,
+    #[serde(default)]
+    pub gamepad_diagram_position: Option<[i32; 2]>,
     pub sound_enabled: bool,
     #[serde(default)]
     pub typing_sound_enabled: bool,
@@ -234,8 +268,6 @@ pub struct AppSettings {
     pub keyboard_layout: String,
     #[serde(default = "default_keyboard_orientation")]
     pub keyboard_orientation: String,
-    #[serde(default = "default_privacy_password_guard")]
-    pub privacy_password_guard: bool,
     #[serde(default = "default_tail_key_mode")]
     pub tail_key_mode: String,
     #[serde(default = "default_tail_key_ids")]
@@ -278,6 +310,15 @@ impl Default for AppSettings {
             always_on_top: true,
             click_through_locked: false,
             show_key_bubbles: true,
+            gamepad_type: GamepadType::Auto,
+            gamepad_headset: true,
+            gamepad_rgb: false,
+            gamepad_light_mode: None,
+            show_gamepad_diagram: true,
+            gamepad_diagram_locked: false,
+            gamepad_shell_color: None,
+            gamepad_pressed_color: None,
+            gamepad_diagram_position: None,
             show_key_labels: true, manual_privacy: false, mouse_sound_enabled: false,
             keyboard_tone: "gravastar-v75".to_string(), mouse_tone: "incott-g23".to_string(),
             keyboard_volume: 0.5, mouse_volume: 0.5,
@@ -289,7 +330,6 @@ impl Default for AppSettings {
             mcp_port: default_mcp_port(),
             keyboard_layout: default_keyboard_layout(),
             keyboard_orientation: default_keyboard_orientation(),
-            privacy_password_guard: default_privacy_password_guard(),
             tail_key_mode: default_tail_key_mode(),
             tail_key_ids: default_tail_key_ids(),
             obs_enabled: default_obs_enabled(),
@@ -618,9 +658,58 @@ mod tests {
             "autostart": false
         }"#;
         let parsed: AppSettings = serde_json::from_str(legacy).expect("legacy json should parse");
+        assert_eq!(parsed.gamepad_type, GamepadType::Auto);
+        assert!(parsed.gamepad_headset);
+        assert!(parsed.show_gamepad_diagram);
+        assert!(!parsed.gamepad_rgb);
         assert_eq!(parsed.tail_key_mode, "smart");
         assert_eq!(parsed.tail_key_ids, default_tail_key_ids());
         assert!(!parsed.typing_sound_enabled);
+    }
+
+    #[test]
+    fn saved_password_detection_flag_is_ignored_and_manual_privacy_is_preserved() {
+        let mut saved = serde_json::to_value(AppSettings::default()).unwrap();
+        saved["privacyPasswordGuard"] = serde_json::json!(true);
+        saved["manualPrivacy"] = serde_json::json!(true);
+
+        let settings: AppSettings = serde_json::from_value(saved).unwrap();
+        assert!(settings.manual_privacy);
+        let updated = serde_json::to_value(settings).unwrap();
+        assert!(updated.get("privacyPasswordGuard").is_none());
+        assert_eq!(updated["manualPrivacy"], true);
+    }
+
+    #[test]
+    fn controller_preference_round_trips_and_unknown_values_use_auto() {
+        let mut json = serde_json::to_value(AppSettings::default()).unwrap();
+        json["gamepadType"] = serde_json::json!("playstation");
+        json["gamepadHeadset"] = serde_json::json!(false);
+        json["gamepadRgb"] = serde_json::json!(true);
+        json["gamepadLightMode"] = serde_json::json!("yellow");
+        json["gamepadShellColor"] = serde_json::json!("yellow");
+        json["gamepadPressedColor"] = serde_json::json!("pink");
+        json["gamepadDiagramLocked"] = serde_json::json!(true);
+        json["showGamepadDiagram"] = serde_json::json!(false);
+        json["gamepadDiagramPosition"] = serde_json::json!([125, 240]);
+        let settings: AppSettings = serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(settings.gamepad_type, GamepadType::PlayStation);
+        assert!(!settings.gamepad_headset);
+        assert!(settings.gamepad_rgb);
+        let saved = serde_json::to_value(settings).unwrap();
+        assert_eq!(saved["gamepadType"], "playstation");
+        assert_eq!(saved["gamepadHeadset"], false);
+        assert_eq!(saved["gamepadRgb"], true);
+        assert_eq!(saved["gamepadLightMode"], "yellow");
+        assert_eq!(saved["gamepadShellColor"], "yellow");
+        assert_eq!(saved["gamepadPressedColor"], "pink");
+        assert_eq!(saved["gamepadDiagramLocked"], true);
+        assert_eq!(saved["showGamepadDiagram"], false);
+        assert_eq!(saved["gamepadDiagramPosition"], serde_json::json!([125, 240]));
+
+        json["gamepadType"] = serde_json::json!("unknown");
+        let settings: AppSettings = serde_json::from_value(json).unwrap();
+        assert_eq!(settings.gamepad_type, GamepadType::Auto);
     }
 
     #[test]

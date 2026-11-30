@@ -8,6 +8,7 @@
   <body>
     <canvas id="pet-canvas"></canvas>
     <canvas id="pet-canvas-3d" class="hidden"></canvas>
+    <div id="desktop-gamepad" class="gamepad-diagram desktop-gamepad-diagram" hidden></div>
     <div id="agent-bubble" class="agent-bubble hidden" role="status" aria-live="polite"></div>
 
     <div id="update-toast" class="update-toast hidden" role="status" aria-live="polite">
@@ -62,6 +63,16 @@
         <span data-i18n="menu.toggle_bubbles">悬浮按键气泡</span>
         <span class="menu-check" id="chk-bubbles">✓</span>
       </button>
+      <label class="menu-item gamepad-inline-row">
+        <span data-i18n="menu.gamepad_type">手柄类型</span>
+        <select class="gamepad-select" id="gamepad-type">
+          <option value="auto" data-i18n="menu.gamepad_auto">自动识别</option>
+          <option value="xbox">Xbox</option>
+          <option value="playstation">PlayStation</option>
+          <option value="nintendo">Nintendo</option>
+          <option value="generic" data-i18n="menu.gamepad_generic">通用手柄</option>
+        </select>
+      </label>
       <button class="menu-item" data-action="toggle-lock">
         <span data-i18n="menu.toggle_lock">锁定鼠标穿透（Alt 解锁）</span>
         <span class="menu-check" id="chk-lock"></span>

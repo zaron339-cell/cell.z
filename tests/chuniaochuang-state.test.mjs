@@ -34,6 +34,19 @@ test('hover, jitter, single direction, leaving and long pauses cannot complete a
   s.move(100,100,false,1020); s.move(20,10,true,1030); s.move(35,10,true,1040);
   assert.equal(s.mood(1050,false,false),'normal');
 });
+test('wide sweeps require both legs to cross the head center', () => {
+  const s = new ChuniaochuangState();
+  const center = { x: 0, y: 0, rx: 20, ry: 15 };
+  const move = (x, y, t) => s.move(x, y, true, t, center);
+  move(-100, 0, 0); move(-65, 0, 10); move(-100, 0, 20);
+  assert.equal(s.isPetting(20), false);
+  move(-100, 0, 700); move(100, 0, 710); move(85, 0, 720);
+  assert.equal(s.isPetting(720), false);
+  move(-100, 0, 730);
+  assert.equal(s.isPetting(730), true);
+  move(-60, 0, 1200); move(-85, 0, 1420);
+  assert.equal(s.isPetting(1431), false, 'outside movement cannot renew the expression');
+});
 test('rapid left clicks on head trigger anger, other clicks do not, and anger recovers', () => {
   const s = new ChuniaochuangState();
   for (let i=0;i<10;i++) s.click('left', i*50);

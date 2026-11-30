@@ -1,4 +1,4 @@
-import { effectivePrivacy, type DitaSettings } from './ditaSettings';
+import { type DitaSettings } from './ditaSettings';
 import {
   DEFAULT_TAIL_KEY_IDS,
   KuroCatEngine,
@@ -49,13 +49,11 @@ type InputEvent =
   | { kind: 'mouseDown'; button: string }
   | { kind: 'mouseUp'; button: string }
   | { kind: 'mouseWheel'; delta: number }
-  | { kind: 'mouseMove'; x: number; y: number; nx: number; ny: number }
-  | { kind: 'privacyTyping' };
+  | { kind: 'mouseMove'; x: number; y: number; nx: number; ny: number };
 
 interface ObsStateSnapshot {
   settings?: ObsAppSettings;
   cats?: CatSkinConfig[];
-  privacy?: boolean;
   gameActive?: boolean;
 }
 
@@ -73,7 +71,6 @@ let engine3d: KuroCatEngine3D | null = null;
 let loading3d: Promise<void> | null = null;
 let active3d = false;
 let webglBlocked = false;
-let privacyActive = false;
 let gameActive = false;
 
 const obsAgentCompanion = new AgentCompanionController({
@@ -304,7 +301,7 @@ function syncObs3D(
     engine3d.setKeyboardConfig(layout, orient);
     engine3d.setTailKeyConfig(tailMode, tailIds);
     engine3d.setRenderScale(overrideScale ?? 1.0);
-    engine3d.setPrivacyMode(effectivePrivacy(privacyActive, currentSettings));
+    engine3d.setPrivacyMode(Boolean(currentSettings.manualPrivacy));
     engine3d.setGameActive(gameActive);
     engine3d.setChromaKeyBg(getActiveChromaHex());
     if (!active3d) {
@@ -366,8 +363,8 @@ function applyState(): void {
 
   syncChromaAppearance();
   engine.showKeyLabels = currentSettings.showKeyLabels !== false;
-  engine.setPrivacyMode(effectivePrivacy(privacyActive, currentSettings));
-  obsAgentCompanion.setPrivacyMode(effectivePrivacy(privacyActive, currentSettings));
+  engine.setPrivacyMode(Boolean(currentSettings.manualPrivacy));
+  obsAgentCompanion.setPrivacyMode(Boolean(currentSettings.manualPrivacy));
   engine.showKeyBubbles = showBubbles;
   engine.setCatAppearance(activeCat?.id || 'black', activeCat);
   engine.setHeadphones(computeObsHeadphonesOn(activeCat));
@@ -410,10 +407,6 @@ function handleInput(p: InputEvent): void {
     case 'mouseWheel':
       if (active3d && engine3d) engine3d.onMouseWheel(p.delta);
       else engine.onMouseWheel(p.delta);
-      break;
-    case 'privacyTyping':
-      if (active3d && engine3d) engine3d.onPrivacyTyping();
-      else engine.onPrivacyTyping();
       break;
   }
 }
@@ -483,12 +476,6 @@ async function connectTauriLive(): Promise<void> {
           applyState();
         }
       }),
-      listen<boolean>('kuro-privacy', (ev) => {
-        privacyActive = Boolean(ev.payload);
-        engine.setPrivacyMode(effectivePrivacy(privacyActive, currentSettings));
-        engine3d?.setPrivacyMode(effectivePrivacy(privacyActive, currentSettings));
-        obsAgentCompanion.setPrivacyMode(effectivePrivacy(privacyActive, currentSettings));
-      }),
       listen<boolean | { active?: boolean }>('kuro-game-active', (ev) => {
         const parsed = ev.payload;
         gameActive = typeof parsed === 'boolean' ? parsed : Boolean(parsed?.active);
@@ -533,11 +520,6 @@ function connectStream(): void {
           if (savedColor) activeChromaColor = savedColor;
         }
       }
-      if (typeof snap.privacy === 'boolean') {
-        privacyActive = snap.privacy;
-        engine.setPrivacyMode(effectivePrivacy(privacyActive, currentSettings));
-        engine3d?.setPrivacyMode(effectivePrivacy(privacyActive, currentSettings));
-      }
       if (typeof snap.gameActive === 'boolean') {
         gameActive = snap.gameActive;
       }
@@ -564,16 +546,6 @@ function connectStream(): void {
         catList = next;
         applyState();
       }
-    } catch {}
-  });
-
-  es.addEventListener('privacy', (ev) => {
-    try {
-      const active = JSON.parse((ev as MessageEvent).data) === true;
-      privacyActive = active;
-      engine.setPrivacyMode(effectivePrivacy(active, currentSettings));
-      engine3d?.setPrivacyMode(effectivePrivacy(active, currentSettings));
-      obsAgentCompanion.setPrivacyMode(effectivePrivacy(active, currentSettings));
     } catch {}
   });
 

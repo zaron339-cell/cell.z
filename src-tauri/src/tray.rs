@@ -2,7 +2,7 @@ use crate::config::AppSettings;
 use crate::i18n::{platform_click_through_key, t, tf};
 use crate::{
     apply_breed_and_save, apply_keyboard_layout_and_save, apply_keyboard_orientation_and_save,
-    apply_scale_and_save, apply_tail_key_mode_and_save, is_pet_visible, reset_window_position,
+    apply_scale_and_save, is_pet_visible, reset_window_position,
     set_pet_always_on_top, set_pet_visible, shutdown_pet_windows, AppState,
 };
 use std::sync::{Mutex, OnceLock};
@@ -16,8 +16,8 @@ struct TrayCheckHandles {
     pause_guard: CheckMenuItem<Wry>,
     click_through: CheckMenuItem<Wry>,
     key_bubbles: CheckMenuItem<Wry>,
-    privacy_guard: CheckMenuItem<Wry>,
-    sound_toggle: CheckMenuItem<Wry>,
+    mouse_sound_toggle: CheckMenuItem<Wry>,
+    characters: Vec<CheckMenuItem<Wry>>,
     typing_sound_toggle: CheckMenuItem<Wry>,
     always_on_top: CheckMenuItem<Wry>,
     autostart: CheckMenuItem<Wry>,
@@ -62,8 +62,10 @@ pub fn sync_checkmarks(s: &AppSettings) {
         if let Some(h) = guard.as_ref() {
             let _ = h.click_through.set_checked(s.click_through_locked);
             let _ = h.key_bubbles.set_checked(s.show_key_bubbles);
-            let _ = h.privacy_guard.set_checked(s.privacy_password_guard);
-            let _ = h.sound_toggle.set_checked(s.sound_enabled);
+            let _ = h.mouse_sound_toggle.set_checked(s.mouse_sound_enabled);
+            for item in &h.characters {
+                let _ = item.set_checked(item.id().as_ref().strip_prefix("character_") == Some(s.cat_breed.as_str()));
+            }
             let _ = h.typing_sound_toggle.set_checked(s.typing_sound_enabled);
             let _ = h.always_on_top.set_checked(s.always_on_top);
             let _ = h.autostart.set_checked(s.autostart);
@@ -140,20 +142,12 @@ fn build_tray_menu(
         initial.show_key_bubbles,
         None::<&str>,
     )?;
-    let privacy_guard = CheckMenuItem::with_id(
+    let mouse_sound_toggle = CheckMenuItem::with_id(
         app,
-        "privacy_guard",
-        t(lang, "tray.privacy_guard"),
+        "mouse_sound_toggle",
+        t(lang, "tray.mouse_sound_toggle"),
         true,
-        initial.privacy_password_guard,
-        None::<&str>,
-    )?;
-    let sound_toggle = CheckMenuItem::with_id(
-        app,
-        "sound_toggle",
-        t(lang, "tray.sound_toggle"),
-        true,
-        initial.sound_enabled,
+        initial.mouse_sound_enabled,
         None::<&str>,
     )?;
     let typing_sound_toggle = CheckMenuItem::with_id(
@@ -244,26 +238,27 @@ fn build_tray_menu(
         ],
     )?;
 
-    let breed_black = MenuItem::with_id(app, "breed_black", t(lang, "breeds.black"), true, None::<&str>)?;
-    let breed_ragdoll = MenuItem::with_id(app, "breed_ragdoll", t(lang, "breeds.ragdoll"), true, None::<&str>)?;
-    let breed_orange = MenuItem::with_id(app, "breed_orange", t(lang, "breeds.orange-tabby"), true, None::<&str>)?;
-    let breed_calico = MenuItem::with_id(app, "breed_calico", t(lang, "breeds.calico"), true, None::<&str>)?;
-    let breed_tuxedo = MenuItem::with_id(app, "breed_tuxedo", t(lang, "breeds.tuxedo"), true, None::<&str>)?;
-    let breed_siamese = MenuItem::with_id(app, "breed_siamese", t(lang, "breeds.siamese"), true, None::<&str>)?;
-    let breed_dafeiyu = MenuItem::with_id(app, "breed_dafeiyu", t(lang, "breeds.dafeiyu"), true, None::<&str>)?;
-    let breed_menu = Submenu::with_items(
+    let characters = crate::all_cats()
+        .into_iter()
+        .map(|cat| {
+            CheckMenuItem::with_id(
+                app,
+                format!("character_{}", cat.id),
+                &cat.name,
+                true,
+                cat.id == initial.cat_breed,
+                None::<&str>,
+            )
+        })
+        .collect::<tauri::Result<Vec<_>>>()?;
+    let character_items = characters.iter().map(|item| item as &dyn tauri::menu::IsMenuItem<Wry>).collect::<Vec<_>>();
+    let breed_menu = Submenu::with_items(app, t(lang, "tray.breed_menu"), true, &character_items)?;
+
+    let input_audio_menu = Submenu::with_items(
         app,
-        t(lang, "tray.breed_menu"),
+        t(lang, "tray.input_audio_menu"),
         true,
-        &[
-            &breed_black,
-            &breed_ragdoll,
-            &breed_orange,
-            &breed_calico,
-            &breed_tuxedo,
-            &breed_siamese,
-            &breed_dafeiyu,
-        ],
+        &[&typing_sound_toggle, &mouse_sound_toggle],
     )?;
 
     let scale_25 = CheckMenuItem::with_id(app, "scale_25", t(lang, "tray.scale_25"), true, (initial.scale - 0.25).abs() < 0.015, None::<&str>)?;
@@ -289,26 +284,6 @@ fn build_tray_menu(
         t(lang, "tray.kb_menu"),
         true,
         &[&kb_65, &kb_108, &kb_sep, &kb_cat, &kb_viewer],
-    )?;
-
-    let tail_smart = MenuItem::with_id(app, "tail_smart", t(lang, "tray.tail_smart"), true, None::<&str>)?;
-    let tail_custom = MenuItem::with_id(app, "tail_custom", t(lang, "tray.tail_custom"), true, None::<&str>)?;
-    let tail_edge = MenuItem::with_id(app, "tail_edge", t(lang, "tray.tail_edge"), true, None::<&str>)?;
-    let tail_off = MenuItem::with_id(app, "tail_off", t(lang, "tray.tail_off"), true, None::<&str>)?;
-    let tail_sep = PredefinedMenuItem::separator(app)?;
-    let tail_pick = MenuItem::with_id(app, "tail_pick_keys", t(lang, "tray.tail_pick"), true, None::<&str>)?;
-    let _tail_menu = Submenu::with_items(
-        app,
-        t(lang, "tray.tail_menu"),
-        true,
-        &[
-            &tail_smart,
-            &tail_custom,
-            &tail_edge,
-            &tail_off,
-            &tail_sep,
-            &tail_pick,
-        ],
     )?;
 
     let fps_60 = CheckMenuItem::with_id(app, "fps_60", t(lang, "tray.fps_60"), true, initial.fps_cap != 30, None::<&str>)?;
@@ -410,7 +385,7 @@ fn build_tray_menu(
         app,
         t(lang, "tray.interact_menu"),
         true,
-        &[&key_bubbles, &typing_sound_toggle, &always_on_top],
+        &[&key_bubbles, &always_on_top],
     )?;
 
     let sys_sep = PredefinedMenuItem::separator(app)?;
@@ -474,6 +449,7 @@ fn build_tray_menu(
             &sep1,
             &click_through,
             &breed_menu,
+            &input_audio_menu,
             &scale_menu,
             &kb_menu,
             &interact_menu,
@@ -494,6 +470,7 @@ fn build_tray_menu(
             &sep1,
             &click_through,
             &breed_menu,
+            &input_audio_menu,
             &scale_menu,
             &kb_menu,
             &interact_menu,
@@ -514,6 +491,7 @@ fn build_tray_menu(
             &sep1,
             &click_through,
             &breed_menu,
+            &input_audio_menu,
             &scale_menu,
             &kb_menu,
             &interact_menu,
@@ -529,8 +507,8 @@ fn build_tray_menu(
         pause_guard,
         click_through,
         key_bubbles,
-        privacy_guard,
-        sound_toggle,
+        mouse_sound_toggle,
+        characters,
         typing_sound_toggle,
         always_on_top,
         autostart,
@@ -744,20 +722,10 @@ pub fn setup_tray(app: &AppHandle, initial: &AppSettings) -> tauri::Result<()> {
                     sync_checkmarks(&updated);
                     let _ = app.emit("kuro-settings", updated);
                 }
-                "privacy_guard" => {
+                "mouse_sound_toggle" => {
                     let updated = {
                         let mut s = state.settings.lock().unwrap();
-                        s.privacy_password_guard = !s.privacy_password_guard;
-                        crate::config::save_settings(&s);
-                        s.clone()
-                    };
-                    sync_checkmarks(&updated);
-                    let _ = app.emit("kuro-settings", updated);
-                }
-                "sound_toggle" => {
-                    let updated = {
-                        let mut s = state.settings.lock().unwrap();
-                        s.sound_enabled = !s.sound_enabled;
+                        s.mouse_sound_enabled = !s.mouse_sound_enabled;
                         crate::config::save_settings(&s);
                         s.clone()
                     };
@@ -929,13 +897,9 @@ pub fn setup_tray(app: &AppHandle, initial: &AppSettings) -> tauri::Result<()> {
                     sync_checkmarks(&updated);
                     let _ = app.emit("kuro-settings", updated);
                 }
-                "breed_black" => apply_breed_and_save(app, "black"),
-                "breed_ragdoll" => apply_breed_and_save(app, "ragdoll"),
-                "breed_orange" => apply_breed_and_save(app, "orange-tabby"),
-                "breed_calico" => apply_breed_and_save(app, "calico"),
-                "breed_tuxedo" => apply_breed_and_save(app, "tuxedo"),
-                "breed_siamese" => apply_breed_and_save(app, "siamese"),
-                "breed_dafeiyu" => apply_breed_and_save(app, "dafeiyu"),
+                id if id.starts_with("character_") => {
+                    apply_breed_and_save(app, &id["character_".len()..]);
+                }
                 "scale_25" => apply_scale_and_save(app, 0.25),
                 "scale_50" => apply_scale_and_save(app, 0.5),
                 "scale_75" => apply_scale_and_save(app, 0.75),
@@ -946,14 +910,6 @@ pub fn setup_tray(app: &AppHandle, initial: &AppSettings) -> tauri::Result<()> {
                 "kb_108" => apply_keyboard_layout_and_save(app, "108"),
                 "kb_cat" => apply_keyboard_orientation_and_save(app, "cat"),
                 "kb_viewer" => apply_keyboard_orientation_and_save(app, "viewer"),
-                "tail_smart" => apply_tail_key_mode_and_save(app, "smart"),
-                "tail_custom" => apply_tail_key_mode_and_save(app, "custom"),
-                "tail_edge" => apply_tail_key_mode_and_save(app, "edge"),
-                "tail_off" => apply_tail_key_mode_and_save(app, "off"),
-                "tail_pick_keys" => {
-                    set_pet_visible(app, true);
-                    let _ = app.emit("kuro-open-tail-picker", ());
-                }
                 "fps_60" => apply_fps_cap_and_save(app, 0),
                 "fps_30" => apply_fps_cap_and_save(app, 30),
                 "lang_auto" => apply_language_and_save(app, "auto"),

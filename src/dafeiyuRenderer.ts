@@ -57,7 +57,7 @@ interface FloatingParticle {
  * with Live2D-style eye gaze tracking toward mouse/keyboard, procedural pure-round chibi hands,
  * plump flared maid sleeves, animated ocean-blue whale tail slapping right-edge keys,
  * calm hysteresis-locked typing-speed cheek blush, 3-limb simultaneous mouse+keyboard+tail
- * support, and adorable hands-covering-eyes password privacy mode.
+ * support, and adorable hands-covering-eyes privacy mode.
  */
 export class DaFeiYuRenderer {
   private sprites: Record<'idle' | 'blink' | 'shy' | 'happy', HTMLImageElement> | null = null;

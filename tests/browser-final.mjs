@@ -46,5 +46,14 @@ try{
  await page.goto(`${baseURL}/menu.html`);
  await page.waitForSelector('[data-breed="dita"]');assert.equal(await page.locator('[data-breed]').count(),2);assert.equal(await page.locator('[data-action="toggle-sound"]').count(),0);
  await page.screenshot({path:artifact('white-settings.png')});
+ await page.setViewportSize({width:360,height:420});
+ await page.goto(`${baseURL}/menu.html`);
+ await page.waitForSelector('[data-breed="dita"]');
+ assert.equal(await page.locator('#menu-tab-body').evaluate(e=>e.scrollWidth<=e.clientWidth),true,'narrow settings avoid horizontal overflow');
+ for(const setting of ['typing','mouse']){
+  const toggle=page.locator(`#sw-${setting}-sound`);
+  assert.ok(await toggle.evaluate(e=>getComputedStyle(e).backgroundColor.match(/\d+/g).every(channel=>Number(channel)>230)),'sound controls use the light palette');
+  await toggle.click();assert.equal(await toggle.getAttribute('aria-checked'),'true');
+ }
  assert.deepEqual(errors,[]);console.log('PASS two characters, deliberate Dita petting, shared hand cursor, no purr control, white settings.');
 }finally{await browser.close();}

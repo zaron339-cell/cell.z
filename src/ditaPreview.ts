@@ -2,8 +2,10 @@
 // Copyright (c) 2026 zaron339-cell
 import { KuroCatEngine as CatEngine } from './catEngine';
 import { KuroCatEngine3D as CatEngine3D } from './catEngine3d';
-import { ditaSkin, chuniaochuangSkin } from './ditaSettings';
+import { ditaSkin, chuniaochuangSkin, type GamepadLightMode } from './ditaSettings';
 import { inputAudio, populateAudioOptions } from './inputAudio';
+import { browserGamepadSamples, GamepadFeedback, type GamepadPreference, type GamepadSample } from './gamepad';
+import { GamepadDiagram } from './gamepadDiagram';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#pet')!;
 const two = new CatEngine(canvas, { embedded: true });
@@ -14,9 +16,10 @@ const select = (id: string) => document.getElementById(id) as HTMLSelectElement;
 let mode = '2d';
 populateAudioOptions(select('keyboardTone'),'keyboard');
 populateAudioOptions(select('mouseTone'),'mouse');
-const controls = ['character','mode','bubbles','labels','keyboardEnabled','keyboardTone','keyboardVolume','mouseEnabled','mouseTone','mouseVolume','privacy'];
+const controls = ['character','mode','bubbles','labels','keyboardEnabled','keyboardTone','keyboardVolume','mouseEnabled','mouseTone','mouseVolume','privacy','gamepadType','gamepadHeadset','gamepadLightMode','showGamepadDiagram','gamepadDiagramLocked','gamepadShellColor','gamepadPressedColor'];
 try {
   const saved = JSON.parse(localStorage.getItem('dita-preview') || '{}');
+  if (!saved.gamepadLightMode && saved.gamepadRgb === 'rgb') saved.gamepadLightMode = 'rainbow';
   for (const id of controls) {
     const el = input(id);
     if (!(id in saved)) continue;
@@ -51,6 +54,8 @@ function apply() {
   two.showKeyLabels = input('labels').checked; three?.setKeyLabels(input('labels').checked);
   engine.showKeyBubbles = input('bubbles').checked;
   engine.setPrivacyMode(input('privacy').checked);
+  select('gamepadLightMode').disabled = !input('gamepadHeadset').checked;
+  two.setGamepadAppearance(input('gamepadHeadset').checked, select('gamepadLightMode').value as GamepadLightMode);
   inputAudio.settings = {
     typingSoundEnabled: input('keyboardEnabled').checked, mouseSoundEnabled: input('mouseEnabled').checked,
     keyboardTone: select('keyboardTone').value, mouseTone: select('mouseTone').value,
@@ -71,8 +76,9 @@ function vk(ev: KeyboardEvent) {
 }
 const held = new Set<number>();
 window.addEventListener('keydown', ev => {
-  if (/INPUT|SELECT|TEXTAREA/.test((ev.target as HTMLElement).tagName)) return;
-  const key = vk(ev); if (!key) return;
+  if ((ev.target as Element).closest('input, select, textarea, [data-pad-control]')) return;
+  const key = vk(ev); if (!key || !two.acceptKeyboardInput(ev.repeat)) return;
+  three?.setGamepadMode(two.gamepadMode);
   held.add(key); engine.onKeyDown(key, ev.repeat);
   if (!ev.repeat) inputAudio.play('keyboard',false,key);
 });
@@ -100,8 +106,13 @@ function demo() {
   let i = 0;
   const keys = [65,83,68,70,74,75,76,13,32,81,69,82];
   demoTimer = window.setInterval(() => {
-    const key = keys[i++ % keys.length]; engine.onKeyDown(key, false); inputAudio.play('keyboard',false,key);
-    window.setTimeout(() => engine.onKeyUp(key), 80);
+    const key = keys[i++ % keys.length];
+    if (two.acceptKeyboardInput(false)) {
+      three?.setGamepadMode(two.gamepadMode);
+      engine.onKeyDown(key, false);
+      inputAudio.play('keyboard', false, key);
+      window.setTimeout(() => engine.onKeyUp(key), 80);
+    }
     if (i === 24) { window.clearInterval(demoTimer!); demoTimer = null; }
   }, 170);
 }
@@ -130,3 +141,173 @@ window.addEventListener('pointermove', ev => {
   two.onWindowCursor(point.x / w, point.y / h, two.hitTestCatZoneLogical(point.x, point.y) === 'head');
 });
 window.addEventListener('blur', () => { if (engine === two) two.onWindowCursor(-1, -1, false); });
+
+const diagramRoot = document.querySelector<HTMLElement>('#preview-gamepad')!;
+const diagram = new GamepadDiagram(diagramRoot, true);
+const floatingDiagram = document.querySelector<HTMLElement>('#preview-stage-gamepad')!;
+const diagramStage = floatingDiagram.parentElement!;
+const stageDiagram = new GamepadDiagram(floatingDiagram);
+let previewPosition: { x: number; y: number } | null = null;
+let diagramDrag: { pointer: number; x: number; y: number } | null = null;
+
+try {
+  const saved = JSON.parse(localStorage.getItem('dita-preview-diagram-position') || 'null');
+  if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) previewPosition = saved;
+} catch { /* Storage is optional in the preview. */ }
+
+function placePreviewDiagram(x: number, y: number) {
+  x = Math.max(0, Math.min(x, diagramStage.clientWidth - floatingDiagram.offsetWidth));
+  y = Math.max(0, Math.min(y, diagramStage.clientHeight - floatingDiagram.offsetHeight));
+  const { style } = floatingDiagram;
+  style.left = `${x}px`;
+  style.top = `${y}px`;
+  style.right = 'auto';
+  style.bottom = 'auto';
+  previewPosition = { x, y };
+}
+
+floatingDiagram.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || input('gamepadDiagramLocked').checked) return;
+  event.preventDefault();
+  event.stopPropagation();
+  diagramDrag = {
+    pointer: event.pointerId, x: event.clientX - floatingDiagram.offsetLeft,
+    y: event.clientY - floatingDiagram.offsetTop,
+  };
+  floatingDiagram.setPointerCapture(event.pointerId);
+});
+floatingDiagram.addEventListener('pointermove', event => {
+  if (diagramDrag?.pointer === event.pointerId && !input('gamepadDiagramLocked').checked) {
+    placePreviewDiagram(event.clientX - diagramDrag.x, event.clientY - diagramDrag.y);
+  }
+});
+floatingDiagram.addEventListener('mousedown', event => event.stopPropagation());
+floatingDiagram.addEventListener('lostpointercapture', () => {
+  diagramDrag = null;
+  try {
+    if (previewPosition) localStorage.setItem('dita-preview-diagram-position', JSON.stringify(previewPosition));
+  } catch { /* Storage is optional in the preview. */ }
+});
+window.addEventListener('resize', () => {
+  if (previewPosition && !floatingDiagram.hidden) placePreviewDiagram(previewPosition.x, previewPosition.y);
+});
+const physicalFeedback = new GamepadFeedback();
+const demoFeedback = new GamepadFeedback();
+let poseFeedback = demoFeedback;
+const pointerButtons = new Map<number, number>();
+const keyboardButtons = new Set<number>();
+let demoButtons: number[] = [];
+let demoAxes: number[] = [];
+let demoStep = -1;
+
+function renderGamepadPreview() {
+  const preference = select('gamepadType').value as GamepadPreference;
+  const privacy = input('privacy').checked;
+  const showBubbles = !privacy && input('bubbles').checked;
+  const virtual = pointerButtons.size > 0 || keyboardButtons.size > 0 || demoStep >= 0;
+  const physical = physicalFeedback.update(browserGamepadSamples(), preference, showBubbles);
+  const family = preference === 'auto' ? physicalFeedback.diagram?.family ?? 'xbox' : preference;
+  const heldButtons = new Set([...pointerButtons.values(), ...keyboardButtons, ...demoButtons]);
+  const sample: GamepadSample = {
+    key: 'preview',
+    device: 'Xbox',
+    standard: true,
+    axes: privacy ? [] : demoAxes,
+    buttons: Array.from({ length: 17 }, (_, index) => !privacy && heldButtons.has(index)),
+  };
+  const simulated = demoFeedback.update([sample], family, showBubbles);
+  const state = !privacy && !virtual && physicalFeedback.diagram
+    ? physicalFeedback.diagram
+    : demoFeedback.diagram;
+  if (virtual) poseFeedback = demoFeedback;
+  else if (physicalFeedback.active || !poseFeedback.poseInput) poseFeedback = physicalFeedback;
+  two.trackGamepad(physicalFeedback.active || demoFeedback.active, poseFeedback.poseInput);
+  three?.setGamepadMode(two.gamepadMode);
+  const colors = {
+    gamepadShellColor: select('gamepadShellColor').value,
+    gamepadPressedColor: select('gamepadPressedColor').value,
+  };
+  diagram.setColors(colors);
+  stageDiagram.setColors(colors);
+  floatingDiagram.dataset.locked = String(input('gamepadDiagramLocked').checked);
+  diagram.render(state);
+  const wasHidden = floatingDiagram.hidden;
+  stageDiagram.render(two.gamepadMode && !privacy && input('showGamepadDiagram').checked ? state : null);
+  if (wasHidden && !floatingDiagram.hidden && previewPosition) {
+    placePreviewDiagram(previewPosition.x, previewPosition.y);
+  }
+  engine.onGamepadPresses([...physical, ...simulated]);
+}
+
+function previewControl(event: Event): number | undefined {
+  const control = (event.target as Element).closest<SVGGElement>('[data-pad-control]');
+  return control ? Number(control.dataset.padControl) : undefined;
+}
+
+diagramRoot.addEventListener('pointerdown', event => {
+  const button = previewControl(event);
+  if (button === undefined || event.button !== 0) return;
+  pointerButtons.set(event.pointerId, button);
+  diagramRoot.setPointerCapture(event.pointerId);
+  renderGamepadPreview();
+});
+const releasePointer = (event: PointerEvent) => {
+  if (pointerButtons.delete(event.pointerId)) renderGamepadPreview();
+};
+diagramRoot.addEventListener('pointerup', releasePointer);
+diagramRoot.addEventListener('pointercancel', releasePointer);
+diagramRoot.addEventListener('lostpointercapture', releasePointer);
+diagramRoot.addEventListener('keydown', event => {
+  const button = previewControl(event);
+  if (button === undefined || !['Enter', ' '].includes(event.key)) return;
+  event.preventDefault();
+  keyboardButtons.add(button);
+  renderGamepadPreview();
+});
+diagramRoot.addEventListener('keyup', event => {
+  const button = previewControl(event);
+  if (button === undefined || !['Enter', ' '].includes(event.key)) return;
+  event.preventDefault();
+  keyboardButtons.delete(button);
+  renderGamepadPreview();
+});
+diagramRoot.addEventListener('focusout', () => keyboardButtons.clear());
+window.addEventListener('blur', () => {
+  pointerButtons.clear();
+  keyboardButtons.clear();
+});
+
+const gamepadDemo = document.querySelector<HTMLButtonElement>('#gamepad-demo')!;
+const demoSequence = [
+  { buttons: [0, 4], axes: [] },
+  { buttons: [6], axes: [-0.8, 0.45] },
+  { buttons: [12, 15], axes: [] },
+  { buttons: [2, 7], axes: [0, 0, 0.78, -0.56] },
+];
+
+gamepadDemo.addEventListener('click', () => {
+  if (demoStep >= 0) return;
+  gamepadDemo.disabled = true;
+  demoStep = 0;
+  const advance = () => {
+    const sample = demoSequence[demoStep];
+    if (!sample) {
+      demoStep = -1;
+      gamepadDemo.disabled = false;
+      return;
+    }
+    demoButtons = sample.buttons;
+    demoAxes = sample.axes;
+    renderGamepadPreview();
+    setTimeout(() => {
+      demoButtons = [];
+      demoAxes = [];
+      renderGamepadPreview();
+      demoStep += 1;
+      setTimeout(advance, 160);
+    }, 440);
+  };
+  advance();
+});
+renderGamepadPreview();
+setInterval(renderGamepadPreview, 16);

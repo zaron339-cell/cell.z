@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dita 耳机光效对照</title>
+<style>
+:root{color-scheme:dark;--text:#eee9e3;--quiet:#b5b4bc;--line:#434349;--panel:#24252b}
+*{box-sizing:border-box}body{margin:0;background:#19191e;color:var(--text);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1100px;margin:auto;padding:34px 20px}header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:clamp(25px,4vw,40px);letter-spacing:-.035em;margin:0}p{color:var(--quiet);margin:3px 0 0}
+nav{display:flex;gap:8px}button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 13px;cursor:pointer}
+button:focus-visible{outline:2px solid #dabe80;outline-offset:3px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+.figure{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 47%,#414149,#29292f 74%);height:325px}
+body[data-background="light"] .figure{background:radial-gradient(ellipse at 50% 47%,#fbf8ee,#e6e5dd 78%)}
+body[data-zoom="close"] .figure{height:365px}
+canvas{display:block;width:312px;height:310px;max-width:100%;object-fit:contain}
+body[data-zoom="close"] canvas{width:100%;height:355px}
+.caption{padding:13px 17px 16px}h2{font-size:17px;margin:0}.caption p{font-size:13px}
+@media(max-width:660px){#grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><div><h1>Dita 耳机光效对照</h1><p>两个方案同步循环，可切换背景和近看光圈。</p></div>
+<nav><button id="pause">暂停</button><button id="zoom">近看耳机</button><button id="background">浅色背景</button></nav></header>
+<div id="grid"></div></main>
+<script type="module" src="/src/ditaLightingReview.js"></script></body></html>

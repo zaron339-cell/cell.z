@@ -1,0 +1,644 @@
+{
+  "source": "插画 20261130.psd",
+  "sha256": "4d727a61b8748edfae40506e1c757390670b3d2b0bfa0a389dca45594d7dfde9",
+  "pressedSource": "手柄.psd",
+  "pressedSha256": "a3de3773abb2017191e85ef27999db52a422f3d82ec9036714e540a97f25ff2b",
+  "layers": [
+    {
+      "index": 2,
+      "file": "layer-2.png",
+      "role": "base",
+      "opacity": 255,
+      "x": 528,
+      "y": 935
+    },
+    {
+      "index": 3,
+      "file": "layer-3.png",
+      "role": "base",
+      "opacity": 255,
+      "x": 523,
+      "y": 938
+    },
+    {
+      "index": 5,
+      "file": "layer-5.png",
+      "role": "base",
+      "opacity": 255,
+      "x": 638,
+      "y": 742
+    },
+    {
+      "index": 6,
+      "file": "layer-6.png",
+      "role": "base",
+      "opacity": 255,
+      "x": 717,
+      "y": 898
+    },
+    {
+      "index": 7,
+      "file": "layer-7.png",
+      "role": "base",
+      "opacity": 255,
+      "x": 638,
+      "y": 935
+    },
+    {
+      "index": 8,
+      "file": "layer-8.png",
+      "role": "base",
+      "opacity": 255,
+      "x": 710,
+      "y": 768
+    },
+    {
+      "index": 9,
+      "file": "layer-9.png",
+      "role": "base",
+      "opacity": 255,
+      "x": 691,
+      "y": 743
+    },
+    {
+      "index": 10,
+      "file": "layer-10.png",
+      "role": "base",
+      "opacity": 255,
+      "x": 688,
+      "y": 772
+    },
+    {
+      "index": 11,
+      "file": "layer-11.png",
+      "role": "base",
+      "opacity": 255,
+      "x": 642,
+      "y": 686
+    },
+    {
+      "index": 12,
+      "file": "layer-12.png",
+      "role": "base",
+      "opacity": 255,
+      "x": 639,
+      "y": 708
+    },
+    {
+      "index": 13,
+      "file": "layer-13.png",
+      "role": "base",
+      "opacity": 255,
+      "x": 923,
+      "y": 726
+    },
+    {
+      "index": 14,
+      "file": "layer-14.png",
+      "role": "high",
+      "opacity": 255,
+      "x": 641,
+      "y": 800
+    },
+    {
+      "index": 15,
+      "file": "layer-15.png",
+      "role": "low",
+      "opacity": 255,
+      "x": 641,
+      "y": 800
+    },
+    {
+      "index": 17,
+      "file": "layer-17.png",
+      "role": "high",
+      "opacity": 255,
+      "x": 580,
+      "y": 803
+    },
+    {
+      "index": 18,
+      "file": "layer-18.png",
+      "role": "high",
+      "opacity": 255,
+      "x": 575,
+      "y": 802
+    },
+    {
+      "index": 20,
+      "file": "layer-20.png",
+      "role": "low",
+      "opacity": 255,
+      "x": 580,
+      "y": 813
+    },
+    {
+      "index": 21,
+      "file": "layer-21.png",
+      "role": "low",
+      "opacity": 255,
+      "x": 575,
+      "y": 812
+    },
+    {
+      "index": 24,
+      "file": "layer-24.png",
+      "role": "high",
+      "opacity": 255,
+      "x": 558,
+      "y": 437
+    },
+    {
+      "index": 25,
+      "file": "layer-25.png",
+      "role": "high",
+      "opacity": 255,
+      "x": 554,
+      "y": 826
+    },
+    {
+      "index": 26,
+      "file": "layer-26.png",
+      "role": "high",
+      "opacity": 255,
+      "x": 678,
+      "y": 725
+    },
+    {
+      "index": 28,
+      "file": "layer-28.png",
+      "role": "low",
+      "opacity": 255,
+      "x": 558,
+      "y": 437
+    },
+    {
+      "index": 29,
+      "file": "layer-29.png",
+      "role": "low",
+      "opacity": 255,
+      "x": 554,
+      "y": 836
+    },
+    {
+      "index": 30,
+      "file": "layer-30.png",
+      "role": "low",
+      "opacity": 255,
+      "x": 676,
+      "y": 725
+    },
+    {
+      "index": 31,
+      "file": "layer-31.png",
+      "role": "open",
+      "opacity": 255,
+      "x": 627,
+      "y": 566
+    },
+    {
+      "index": 32,
+      "file": "layer-32.png",
+      "role": "base",
+      "opacity": 255,
+      "x": 480,
+      "y": 320
+    },
+    {
+      "index": 33,
+      "file": "layer-33.png",
+      "role": "base",
+      "opacity": 255,
+      "x": 793,
+      "y": 674
+    },
+    {
+      "index": 34,
+      "file": "layer-34.png",
+      "role": "base",
+      "opacity": 255,
+      "x": 468,
+      "y": 314
+    },
+    {
+      "index": 35,
+      "file": "layer-35.png",
+      "role": "feather",
+      "opacity": 255,
+      "x": 844,
+      "y": 243
+    },
+    {
+      "index": 36,
+      "file": "layer-36.png",
+      "role": "feather",
+      "opacity": 255,
+      "x": 845,
+      "y": 238
+    },
+    {
+      "index": 37,
+      "file": "layer-37.png",
+      "role": "headset",
+      "opacity": 255,
+      "x": 545,
+      "y": 280
+    },
+    {
+      "index": 38,
+      "file": "layer-38.png",
+      "role": "light",
+      "opacity": 255,
+      "x": 625,
+      "y": 305
+    },
+    {
+      "index": 39,
+      "file": "layer-39.png",
+      "role": "headset",
+      "opacity": 255,
+      "x": 540,
+      "y": 274
+    },
+    {
+      "index": 40,
+      "file": "layer-40.png",
+      "role": "tuft",
+      "opacity": 255,
+      "x": 548,
+      "y": 271
+    },
+    {
+      "index": 41,
+      "file": "layer-41.png",
+      "role": "tuft",
+      "opacity": 255,
+      "x": 524,
+      "y": 265
+    },
+    {
+      "index": 42,
+      "file": "layer-42.png",
+      "role": "base",
+      "opacity": 255,
+      "x": 623,
+      "y": 529
+    },
+    {
+      "index": 43,
+      "file": "layer-43.png",
+      "role": "closed",
+      "opacity": 255,
+      "x": 640,
+      "y": 615
+    },
+    {
+      "index": 44,
+      "file": "layer-44.png",
+      "role": "open",
+      "opacity": 255,
+      "x": 622,
+      "y": 566
+    },
+    {
+      "index": 45,
+      "file": "layer-45.png",
+      "role": "gaze",
+      "opacity": 255,
+      "x": 651,
+      "y": 586
+    },
+    {
+      "index": 46,
+      "file": "layer-46.png",
+      "role": "gaze",
+      "opacity": 255,
+      "x": 645,
+      "y": 580
+    },
+    {
+      "index": 47,
+      "file": "layer-47.png",
+      "role": "pupil",
+      "opacity": 255,
+      "x": 663,
+      "y": 605
+    }
+  ],
+  "tense": {
+    "source": "手柄紧张.psd",
+    "sha256": "574dc8716b699287d167d9dc2fae2f22a1981392c250c6d3b25ecc662f7e92b7",
+    "layers": [
+      {
+        "index": 45,
+        "file": "tense-layer-45.png",
+        "role": "face",
+        "opacity": 255,
+        "x": 440,
+        "y": 532
+      }
+    ]
+  },
+  "relaxed": {
+    "source": "放松(3).psd",
+    "sha256": "98f70ed4527de9f4bac8a8ff31dfc8b9bc7e554a5bb12794128795d37511c38b",
+    "layers": [
+      {
+        "index": 2,
+        "file": "relaxed-layer-2.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 528,
+        "y": 933
+      },
+      {
+        "index": 3,
+        "file": "relaxed-layer-3.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 523,
+        "y": 938
+      },
+      {
+        "index": 5,
+        "file": "relaxed-layer-5.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 638,
+        "y": 742
+      },
+      {
+        "index": 6,
+        "file": "relaxed-layer-6.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 716,
+        "y": 898
+      },
+      {
+        "index": 7,
+        "file": "relaxed-layer-7.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 639,
+        "y": 927
+      },
+      {
+        "index": 8,
+        "file": "relaxed-layer-8.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 714,
+        "y": 836
+      },
+      {
+        "index": 12,
+        "file": "relaxed-layer-12.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 694,
+        "y": 686
+      },
+      {
+        "index": 14,
+        "file": "relaxed-layer-14.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 923,
+        "y": 726
+      },
+      {
+        "index": 28,
+        "file": "relaxed-layer-28.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 604,
+        "y": 830
+      },
+      {
+        "index": 29,
+        "file": "relaxed-layer-29.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 601,
+        "y": 832
+      },
+      {
+        "index": 31,
+        "file": "relaxed-layer-31.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 583,
+        "y": 420
+      },
+      {
+        "index": 32,
+        "file": "relaxed-layer-32.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 676,
+        "y": 438
+      },
+      {
+        "index": 33,
+        "file": "relaxed-layer-33.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 579,
+        "y": 852
+      },
+      {
+        "index": 35,
+        "file": "relaxed-layer-35.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 735,
+        "y": 735
+      },
+      {
+        "index": 36,
+        "file": "relaxed-layer-36.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 665,
+        "y": 685
+      },
+      {
+        "index": 37,
+        "file": "relaxed-layer-37.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 691,
+        "y": 781
+      },
+      {
+        "index": 39,
+        "file": "relaxed-layer-39.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 859,
+        "y": 780
+      },
+      {
+        "index": 40,
+        "file": "relaxed-layer-40.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 662,
+        "y": 701
+      },
+      {
+        "index": 41,
+        "file": "relaxed-layer-41.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 684,
+        "y": 751
+      },
+      {
+        "index": 42,
+        "file": "relaxed-layer-42.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 682,
+        "y": 761
+      },
+      {
+        "index": 43,
+        "file": "relaxed-layer-43.png",
+        "role": "open",
+        "opacity": 255,
+        "x": 657,
+        "y": 559
+      },
+      {
+        "index": 44,
+        "file": "relaxed-layer-44.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 517,
+        "y": 268
+      },
+      {
+        "index": 45,
+        "file": "relaxed-layer-45.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 812,
+        "y": 677
+      },
+      {
+        "index": 46,
+        "file": "relaxed-layer-46.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 507,
+        "y": 312
+      },
+      {
+        "index": 47,
+        "file": "relaxed-layer-47.png",
+        "role": "feather",
+        "opacity": 255,
+        "x": 885,
+        "y": 248
+      },
+      {
+        "index": 48,
+        "file": "relaxed-layer-48.png",
+        "role": "feather",
+        "opacity": 255,
+        "x": 888,
+        "y": 245
+      },
+      {
+        "index": 49,
+        "file": "relaxed-layer-49.png",
+        "role": "headset",
+        "opacity": 255,
+        "x": 588,
+        "y": 272
+      },
+      {
+        "index": 50,
+        "file": "relaxed-layer-50.png",
+        "role": "light",
+        "opacity": 255,
+        "x": 652,
+        "y": 307
+      },
+      {
+        "index": 51,
+        "file": "relaxed-layer-51.png",
+        "role": "headset",
+        "opacity": 255,
+        "x": 585,
+        "y": 266
+      },
+      {
+        "index": 52,
+        "file": "relaxed-layer-52.png",
+        "role": "tuft",
+        "opacity": 255,
+        "x": 592,
+        "y": 265
+      },
+      {
+        "index": 53,
+        "file": "relaxed-layer-53.png",
+        "role": "tuft",
+        "opacity": 255,
+        "x": 569,
+        "y": 263
+      },
+      {
+        "index": 54,
+        "file": "relaxed-layer-54.png",
+        "role": "base",
+        "opacity": 255,
+        "x": 654,
+        "y": 514
+      },
+      {
+        "index": 55,
+        "file": "relaxed-layer-55.png",
+        "role": "closed",
+        "opacity": 255,
+        "x": 669,
+        "y": 609
+      },
+      {
+        "index": 56,
+        "file": "relaxed-layer-56.png",
+        "role": "gaze",
+        "opacity": 255,
+        "x": 676,
+        "y": 576
+      },
+      {
+        "index": 57,
+        "file": "relaxed-layer-57.png",
+        "role": "open",
+        "opacity": 255,
+        "x": 653,
+        "y": 558
+      },
+      {
+        "index": 58,
+        "file": "relaxed-layer-58.png",
+        "role": "gaze",
+        "opacity": 255,
+        "x": 674,
+        "y": 574
+      },
+      {
+        "index": 59,
+        "file": "relaxed-layer-59.png",
+        "role": "pupil",
+        "opacity": 255,
+        "x": 693,
+        "y": 599
+      }
+    ]
+  }
+}

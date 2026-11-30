@@ -3,13 +3,15 @@
 mod cats;
 mod config;
 mod game_detect;
+mod gamepad_overlay;
 mod i18n;
 mod input_hook;
+#[cfg(all(windows, not(feature = "win7")))]
+mod gamepad;
 #[cfg(target_os = "macos")]
 mod macos_window;
 mod mcp;
 mod obs;
-mod privacy;
 mod tray;
 mod updater;
 #[cfg(windows)]
@@ -646,7 +648,7 @@ pub struct AppState {
     pub menu_creating: Arc<AtomicBool>,
     pub live_creating: Arc<AtomicBool>,
     pub menu_close_gen: Arc<AtomicU64>,
-    pub menu_opened_at: Arc<Mutex<Instant>>,
+    menu_geometry: Mutex<Option<(PhysicalPosition<i32>, LogicalSize<f64>)>>,
     pub dragging: Arc<AtomicBool>,
     pub mcp_enabled: Arc<AtomicBool>,
     pub update_banner_open: Arc<AtomicBool>,
@@ -678,6 +680,9 @@ fn schedule_side_menu_idle_destroy(app: AppHandle) {
             return;
         }
         if let Some(menu_win) = app.get_webview_window("menu") {
+            if menu_win.is_visible().unwrap_or(true) {
+                return;
+            }
             // Fully destroy the hidden 2nd WebView2 renderer process after idle grace period
             // to reclaim ~35-55 MB RAM while keeping rapid reopen instant inside the window.
             let _ = menu_win.destroy();
@@ -914,6 +919,12 @@ fn get_agent_hooks_config(state: State<'_, AppState>) -> String {
 }
 
 #[tauri::command]
+fn start_gamepad_polling(_app: AppHandle) {
+    #[cfg(all(windows, not(feature = "win7")))]
+    gamepad::start(_app);
+}
+
+#[tauri::command]
 fn update_settings(app: AppHandle, state: State<'_, AppState>, mut patch: AppSettings) -> AppSettings {
     patch.scale = patch.scale.clamp(0.20, 1.50);
     patch.opacity = config::normalize_opacity(patch.opacity);
@@ -995,8 +1006,20 @@ fn update_settings(app: AppHandle, state: State<'_, AppState>, mut patch: AppSet
         }
     }
 
+    let diagram_lock_position = if patch.gamepad_diagram_locked {
+        app.get_webview_window("gamepad-diagram")
+            .and_then(|window| window.outer_position().ok())
+            .map(|point| [point.x, point.y])
+    } else {
+        None
+    };
     {
         let mut s = state.settings.lock().unwrap();
+        patch.gamepad_diagram_position = if s.gamepad_diagram_locked {
+            s.gamepad_diagram_position
+        } else {
+            diagram_lock_position.or(s.gamepad_diagram_position)
+        };
         #[cfg(target_os = "macos")]
         {
             // Display placement is changed by the native menu and window drag, not by web settings.
@@ -1027,9 +1050,6 @@ fn update_settings(app: AppHandle, state: State<'_, AppState>, mut patch: AppSet
     let _ = app.emit("kuro-settings", patch.clone());
     if patch.language != prev_language {
         tray::refresh_tray_language(&app);
-    }
-    if size_changed {
-        reposition_context_menu_if_open(&app);
     }
     patch
 }
@@ -1133,45 +1153,11 @@ fn side_menu_geometry(app: &AppHandle) -> Option<(i32, i32, f64, f64)> {
     Some((mx, my, SIDE_MENU_LOGICAL_W, menu_logical_h))
 }
 
-fn reposition_context_menu_if_open(app: &AppHandle) {
-    let Some(menu_win) = app.get_webview_window("menu") else {
-        return;
-    };
-    if !menu_win.is_visible().unwrap_or(false) {
-        return;
-    }
-    if let Some((mx, my, lw, lh)) = side_menu_geometry(app) {
-        let _ = menu_win.set_size(Size::Logical(LogicalSize::new(lw, lh)));
-        let _ = menu_win.set_position(PhysicalPosition::new(mx, my));
-    }
-}
-
-#[cfg(windows)]
-fn win_is_menu_still_focused(menu_win: &tauri::WebviewWindow) -> bool {
-    use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, IsChild};
-    let Ok(raw_hwnd) = menu_win.hwnd() else {
-        return false;
-    };
-    let menu_hwnd = raw_hwnd.0 as windows_sys::Win32::Foundation::HWND;
-    if menu_hwnd.is_null() {
-        return false;
-    }
-    let fg = unsafe { GetForegroundWindow() };
-    if fg.is_null() {
-        return false;
-    }
-    fg == menu_hwnd || unsafe { IsChild(menu_hwnd, fg) != 0 }
-}
-
 /// IMPORTANT: Must be `async fn` so Tauri executes it off the Windows UI main thread!
 /// Calling `WebviewWindowBuilder::build()` inside a synchronous `#[tauri::command]`
 /// deadlocks the Windows WebView2 / tao event loop (freezing right-click, left-drag, and tray exit).
 #[tauri::command]
 async fn open_context_menu(app: AppHandle) -> Result<(), String> {
-    let Some((mx, my, lw, lh)) = side_menu_geometry(&app) else {
-        return Err("side_menu_geometry returned None".into());
-    };
-
     struct ResetFlag(Arc<AtomicBool>);
     impl Drop for ResetFlag {
         fn drop(&mut self) {
@@ -1200,23 +1186,30 @@ async fn open_context_menu(app: AppHandle) -> Result<(), String> {
         if let Some(existing) = app.get_webview_window("menu") {
             existing
         } else {
-            #[cfg(windows)]
-            let use_transparent = !win_needs_win7_ulw();
-            #[cfg(not(windows))]
-            let use_transparent = true;
+            let state = app.state::<AppState>();
+            let saved = *state.menu_geometry.lock().unwrap();
+            let default = side_menu_geometry(&app);
+            let (position, size) = saved
+                .filter(|(position, _)| {
+                    app.monitor_from_point(position.x as f64 + 24.0, position.y as f64 + 16.0)
+                        .ok().flatten().is_some()
+                })
+                .or_else(|| default.map(|(x, y, w, h)| (PhysicalPosition::new(x, y), LogicalSize::new(w, h))))
+                .unwrap_or((PhysicalPosition::new(40, 40), LogicalSize::new(SIDE_MENU_LOGICAL_W, 600.0)));
+            let lang = state.settings.lock().unwrap().language.clone();
+            let title = format!("cell.z · {}", i18n::t(&lang, "menu.window_title"));
 
             let created = match tauri::WebviewWindowBuilder::new(
                 &app,
                 "menu",
                 tauri::WebviewUrl::App("menu.html".into()),
             )
-            .title("cell.z 设置")
-            .inner_size(lw, lh)
-            .decorations(false)
-            .resizable(false)
-            .transparent(use_transparent)
-            .shadow(false)
-            .always_on_top(true)
+            .title(title)
+            .inner_size(size.width, size.height)
+            .min_inner_size(350.0, 300.0)
+            .theme(Some(tauri::Theme::Light))
+            .minimizable(false)
+            .resizable(true)
             .skip_taskbar(true)
             .visible(false)
             // MUST match `tauri.conf.json` main window's `additionalBrowserArgs` identically;
@@ -1231,34 +1224,16 @@ async fn open_context_menu(app: AppHandle) -> Result<(), String> {
                     return Err(err.to_string());
                 }
             };
+            let _ = created.set_position(position);
 
             let app_ev = app.clone();
             created.on_window_event(move |event| match event {
-                tauri::WindowEvent::Focused(false) => {
-                    let state = app_ev.state::<AppState>();
-                    let elapsed = state.menu_opened_at.lock().unwrap().elapsed();
-                    if elapsed >= Duration::from_millis(360) {
-                        if let Some(w) = app_ev.get_webview_window("menu") {
-                            #[cfg(windows)]
-                            if win_is_menu_still_focused(&w) {
-                                return;
-                            }
-                            let _ = w.hide();
-                        }
-                        state.menu_open.store(false, Ordering::Relaxed);
-                        schedule_side_menu_idle_destroy(app_ev.clone());
-                    }
+                tauri::WindowEvent::Focused(focused) => {
+                    app_ev.state::<AppState>().menu_open.store(*focused, Ordering::Relaxed);
                 }
                 tauri::WindowEvent::CloseRequested { api, .. } => {
                     api.prevent_close();
-                    if let Some(w) = app_ev.get_webview_window("menu") {
-                        let _ = w.hide();
-                    }
-                    app_ev
-                        .state::<AppState>()
-                        .menu_open
-                        .store(false, Ordering::Relaxed);
-                    schedule_side_menu_idle_destroy(app_ev.clone());
+                    close_context_menu(app_ev.clone());
                 }
                 _ => {}
             });
@@ -1266,22 +1241,22 @@ async fn open_context_menu(app: AppHandle) -> Result<(), String> {
         }
     };
 
-    let state = app.state::<AppState>();
-    *state.menu_opened_at.lock().unwrap() = Instant::now();
-    state.menu_open.store(true, Ordering::Relaxed);
-
-    let _ = menu_win.set_size(Size::Logical(LogicalSize::new(lw, lh)));
-    let _ = menu_win.set_position(PhysicalPosition::new(mx, my));
-    let _ = menu_win.set_always_on_top(true);
     let _ = menu_win.show();
     let _ = menu_win.set_focus();
-    let _ = app.emit("kuro-menu-opened", ());
+    let _ = menu_win.emit("kuro-menu-opened", ());
     Ok(())
 }
 
 #[tauri::command]
 fn close_context_menu(app: AppHandle) {
     if let Some(menu_win) = app.get_webview_window("menu") {
+        if !menu_win.is_maximized().unwrap_or(false) {
+            if let (Ok(position), Ok(size), Ok(scale)) =
+                (menu_win.outer_position(), menu_win.inner_size(), menu_win.scale_factor())
+            {
+                *app.state::<AppState>().menu_geometry.lock().unwrap() = Some((position, size.to_logical(scale)));
+            }
+        }
         let _ = menu_win.hide();
     }
     app.state::<AppState>()
@@ -5751,7 +5726,6 @@ pub fn run() {
     let settings_arc = Arc::new(Mutex::new(initial_settings.clone()));
     let menu_open = Arc::new(AtomicBool::new(false));
     let menu_creating = Arc::new(AtomicBool::new(false));
-    let menu_opened_at = Arc::new(Mutex::new(Instant::now() - Duration::from_secs(10)));
     let dragging = Arc::new(AtomicBool::new(false));
     let mcp_enabled = Arc::new(AtomicBool::new(initial_settings.mcp_enabled));
     let update_banner_open = Arc::new(AtomicBool::new(false));
@@ -5773,7 +5747,7 @@ pub fn run() {
             menu_creating,
             live_creating: Arc::new(AtomicBool::new(false)),
             menu_close_gen: Arc::new(AtomicU64::new(0)),
-            menu_opened_at,
+            menu_geometry: Mutex::new(None),
             dragging,
             mcp_enabled,
             update_banner_open,
@@ -5875,11 +5849,6 @@ pub fn run() {
 
             tray::setup_tray(&handle, &s)?;
             input_hook::start_global_hooks(handle.clone());
-            privacy::start_password_privacy_watcher(
-                handle.clone(),
-                settings_for_setup.clone(),
-                paused_for_setup.clone(),
-            );
             game_detect::start_game_detection_watcher(
                 handle.clone(),
                 settings_for_setup.clone(),
@@ -5915,16 +5884,12 @@ pub fn run() {
                 },
             );
 
-            // Forward settings / cats / privacy broadcasts to OBS SSE clients (1ns no-op when OBS is off)
+            // Forward settings and cat broadcasts to OBS SSE clients (1ns no-op when OBS is off)
             handle.listen("kuro-settings", |ev| {
                 obs::broadcast_raw("settings", ev.payload());
             });
             handle.listen("kuro-cats", |ev| {
                 obs::broadcast_raw("cats", ev.payload());
-            });
-            handle.listen("kuro-privacy", |ev| {
-                let active = ev.payload().trim() == "true";
-                obs::set_privacy_active(active);
             });
             handle.listen("kuro-game-active", |ev| {
                 let raw = ev.payload();
@@ -5989,6 +5954,10 @@ pub fn run() {
             get_obs_url,
             get_app_version,
             update_settings,
+            start_gamepad_polling,
+            gamepad_overlay::sync_gamepad_diagram,
+            gamepad_overlay::get_gamepad_diagram,
+            gamepad_overlay::save_gamepad_diagram_position,
             open_context_menu,
             close_context_menu,
             close_live_capture_window,

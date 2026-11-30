@@ -52,7 +52,7 @@ try {
     const api=window.__TAURI_INTERNALS__;
     const settings=await api.invoke('get_settings');
     await api.invoke('update_settings',{patch:{...settings,catBreed:'dita',keyboardLayout:'65',scale:1,typingSoundEnabled:true,mouseSoundEnabled:true,
-      keyboardTone:'gravastar-v75',mouseTone:'gateron-red',manualPrivacy:false,privacyPasswordGuard:false,clickThroughLocked:false}});
+      keyboardTone:'gravastar-v75',mouseTone:'gateron-red',manualPrivacy:false,clickThroughLocked:false}});
     window.__nativeEvents=[];
     const handler=api.transformCallback(event=>window.__nativeEvents.push(event.payload));
     await api.invoke('plugin:event|listen',{event:'kuro-input',target:{kind:'Any'},handler});
@@ -66,6 +66,31 @@ try {
   }
   assert.ok(menu,'native settings window should open');
   menu.on('pageerror',e=>errors.push(e.message));
+  await menu.locator('[data-breed="dita"]').waitFor();
+  const resized=await menu.evaluate(async()=>{
+    const invoke=window.__TAURI_INTERNALS__.invoke;
+    const call=(name,value)=>invoke(`plugin:window|${name}`,{label:'menu',value});
+    const position=await call('outer_position');
+    const size=await call('inner_size');
+    await call('set_position',{Physical:{x:position.x+16,y:position.y+16}});
+    await call('set_size',{Physical:{width:size.width-80,height:size.height-70}});
+    return {position,size,decorated:await call('is_decorated'),resizable:await call('is_resizable')};
+  });
+  assert.ok(resized.decorated&&resized.resizable,'settings uses the system title bar and resize border');
+  const assertWindowGeometry=()=>menu.evaluate(async()=>{
+    const api=window.__TAURI_INTERNALS__;
+    return {
+      position:await api.invoke('plugin:window|outer_position',{label:'menu'}),
+      size:await api.invoke('plugin:window|inner_size',{label:'menu'}),
+    };
+  });
+  const updated=await assertWindowGeometry();
+  assert.notDeepEqual(updated.position,resized.position,'settings window moves independently');
+  assert.notEqual(updated.size.width,resized.size.width,'settings window width changes');
+  assert.notEqual(updated.size.height,resized.size.height,'settings window height changes');
+  await menu.evaluate(()=>window.__TAURI_INTERNALS__.invoke('close_context_menu'));
+  await main.evaluate(()=>window.__TAURI_INTERNALS__.invoke('open_context_menu'));
+  assert.deepEqual(await assertWindowGeometry(),updated,'reopening preserves the chosen window geometry');
   const cursors=await main.evaluate(()=>{
     const c=document.querySelector('#pet-canvas');c.classList.add('pet-hover');c.style.cursor='';
     const hover=decodeURIComponent(getComputedStyle(c).cursor);
@@ -112,12 +137,12 @@ try {
     };
     try{
       const send=viewportX=>api.invoke('plugin:event|emit',{event:'kuro-cursor',payload:{relX:0,relY:0,viewportX,viewportY:y,overCat:true,insideWindow:true,altOverride:false}});
-      await send(x);await send(x+40/width);await send(x);
+      await send(x);await send(.65);await send(x);
       await new Promise(r=>setTimeout(r,140));
       return {hand,expected:{x:x*width,y:y*height},cursor:c.style.cursor};
     }finally{ctx.drawImage=draw;}
   });
-  assert.equal(handPosition.cursor,'none','expanded area shows the drawn pet hand');
+  assert.equal(handPosition.cursor,'none','a return across the head center shows the drawn pet hand');
   assert.ok(handPosition.hand&&Math.hypot(handPosition.hand.x-handPosition.expected.x,handPosition.hand.y-handPosition.expected.y)<1,'native pet hand aligns with actual window cursor');
   }
   assert.deepEqual(errors,[]);

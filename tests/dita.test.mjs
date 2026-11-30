@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createFlight, sampleFlight, mouseLabel, hasTail, limitReach } from '../src/ditaFeedback.ts';
-import { effectivePrivacy, volume } from '../src/ditaSettings.ts';
+import { volume } from '../src/ditaSettings.ts';
 
 test('bubbles start at the pressed key and drift both ways while rising and fading', () => {
   for (const random of [() => 0.1, () => 0.9]) {
@@ -26,11 +26,6 @@ test('dita has no tail while existing cats keep their tail', () => {
   assert.equal(hasTail('chuniaochuang'), false);
   assert.equal(hasTail('black'), true);
   assert.equal(hasTail('ragdoll'), true);
-});
-test('manual privacy stays active when automatic password protection turns off', () => {
-  assert.equal(effectivePrivacy(false, { manualPrivacy: true }), true);
-  assert.equal(effectivePrivacy(true, { manualPrivacy: false }), true);
-  assert.equal(effectivePrivacy(false, {}), false);
 });
 test('audio volumes remain bounded with missing and invalid saved settings', () => {
   assert.equal(volume(undefined), 0.5);

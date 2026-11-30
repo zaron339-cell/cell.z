@@ -768,7 +768,6 @@ fn tool_definitions() -> Value {
                     "typingSoundEnabled": { "type": "boolean" },
                     "alwaysOnTop": { "type": "boolean" },
                     "clickThroughLocked": { "type": "boolean" },
-                    "privacyPasswordGuard": { "type": "boolean" },
                     "fpsCap": { "type": "integer", "enum": [0, 30, 60], "description": "Frame rate cap: 0 (auto 60), 30 (eco), or 60." },
                     "language": { "type": "string", "enum": ["auto", "zh-CN", "zh-TW", "en-US", "ja-JP", "ko-KR"] },
                     "obsEnabled": { "type": "boolean" },
@@ -1034,9 +1033,6 @@ fn execute_tool(
             }
             if let Some(b) = args.get("clickThroughLocked").and_then(|v| v.as_bool()) {
                 s.click_through_locked = b;
-            }
-            if let Some(b) = args.get("privacyPasswordGuard").and_then(|v| v.as_bool()) {
-                s.privacy_password_guard = b;
             }
             if let Some(cap) = args.get("fpsCap").and_then(|v| v.as_u64()) {
                 s.fps_cap = crate::config::normalize_fps_cap(cap as u16);

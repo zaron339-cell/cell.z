@@ -44,8 +44,18 @@ try{
  });
  assert.ok(gaze.eye>0&&Math.abs(gaze.eye-gaze.outline)<.001);
  assert.ok(gaze.pupil>gaze.eye*1.1,'resting pupils follow slightly farther than eyeballs');
- await page.goto(`${baseURL}/menu.html`);await page.waitForSelector('#sw-typing-sound');
- assert.equal(await page.locator('#dita-settings #sw-typing-sound').count(),1);
- assert.equal(await page.locator('#typing-sound-card').count(),0);
- console.log('PASS blink art for both poses, eye restoration/brows, lowered keyboard hands and grouped sound toggle.');
+ await page.goto(`${baseURL}/menu.html`);
+ assert.equal(await page.locator('[data-tab-panel="appearance"] [data-dita="manualPrivacy"]').isVisible(),true);
+ assert.equal(await page.locator('[data-tab-panel="appearance"] #sw-typing-sound').count(),0);
+ await page.locator('[data-tab="sound"]').click();
+ const sound=page.locator('[data-tab-panel="sound"]');
+ await sound.locator('#sw-typing-sound').waitFor();
+ assert.equal(await sound.locator('[data-dita-preview]').count(),2);
+ assert.equal(await sound.locator('[data-dita="keyboardTone"] option').count()>0,true);
+ await sound.locator('#sw-typing-sound').click();
+ assert.equal(await sound.locator('#sw-typing-sound').getAttribute('aria-checked'),'true');
+ await page.locator('[data-tab="interact"]').click();
+ assert.equal(await page.locator('[data-tab-panel="interact"] [data-i18n="menu.section_gamepad"]').isVisible(),true);
+ assert.equal(await sound.isVisible(),false);
+ console.log('PASS blink art for both poses, lowered keyboard hands, independent sound tab and controller settings.');
 }finally{await browser.close();}

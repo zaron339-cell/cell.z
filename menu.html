@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>cell.z Menu</title>
+    <title>cell.z Settings</title>
   </head>
   <body class="menu-window-body">
     <div id="context-menu" class="context-menu floating-side-menu tab-menu-layout scheme-a-menu">
       <!-- Top Bar -->
       <div class="menu-header-row">
-        <div class="menu-header" id="menu-header">🐈‍⬛ cell.z 小黑猫</div>
+        <div class="menu-header" id="menu-header">cell.z</div>
         <div class="menu-header-actions">
           <button
             class="header-icon-btn hidden"
@@ -54,15 +54,14 @@
             title="关闭菜单 (Esc)"
             aria-label="Close"
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M18 6L6 18M6 6l12 12"></path>
             </svg>
           </button>
         </div>
       </div>
 
-      <!-- 3-Tab Segmented Bar -->
-      <div class="menu-tabs menu-tabs-3" role="tablist" aria-label="Settings">
+      <div class="menu-tabs" role="tablist" aria-label="Settings">
         <button class="menu-tab-btn active" data-tab="appearance" type="button" role="tab" aria-selected="true">
           <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3l1.9 4.6L19 9.5l-4.2 3.1L16 17.8 12 15l-4 2.8 1.2-5.2L5 9.5l5.1-1.9L12 3z"></path>
@@ -75,6 +74,12 @@
             <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"></path>
           </svg>
           <span data-i18n="menu.tab_interact">互动</span>
+        </button>
+        <button class="menu-tab-btn" data-tab="sound" type="button" role="tab" aria-selected="false">
+          <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9v6h4l5 4V5L7 9H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"></path>
+          </svg>
+          <span data-i18n="menu.tab_sound">声音</span>
         </button>
         <button class="menu-tab-btn" data-tab="system" type="button" role="tab" aria-selected="false">
           <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -160,12 +165,6 @@
             <label class="setting-row"><span>键帽刻字</span><input type="checkbox" data-dita="showKeyLabels" checked></label>
             <label class="setting-row"><span>手动隐私模式</span><input type="checkbox" data-dita="manualPrivacy"></label>
             <p class="input-audio-hint">隐私模式隐藏键名和具体键位，并暂停键鼠音效。</p>
-            <button class="setting-row toggle-row" data-action="toggle-typing-sound" type="button" role="switch" aria-checked="false" id="sw-typing-sound"><span class="toggle-label">键盘敲击声</span><span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span></button>
-            <label class="setting-row"><span>键盘音色</span><span class="input-tone-controls"><select data-dita="keyboardTone" aria-label="键盘音色"></select><button type="button" data-dita-preview="keyboard">试听</button></span></label>
-            <label class="setting-row"><span>键盘音量</span><input type="range" min="0" max="1" step="0.01" value="0.5" data-dita="keyboardVolume"></label>
-            <button class="setting-row toggle-row" data-action="toggle-mouse-sound" type="button" role="switch" aria-checked="false" id="sw-mouse-sound"><span class="toggle-label">鼠标点击声</span><span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span></button>
-            <label class="setting-row"><span>鼠标音色</span><span class="input-tone-controls"><select data-dita="mouseTone" aria-label="鼠标音色"></select><button type="button" data-dita-preview="mouse">试听</button></span></label>
-            <label class="setting-row"><span>鼠标音量</span><input type="range" min="0" max="1" step="0.01" value="0.5" data-dita="mouseVolume"></label>
           </section>
           <!-- Card 3: Style & Visual Engine (Single-row inline controls) -->
           <section class="menu-card" id="style-card">
@@ -249,7 +248,7 @@
           <!-- Card 2: Companion Toggles -->
           <section class="menu-card">
             <div class="card-head">
-              <span class="card-title" data-i18n="menu.section_companion">陪伴与防误触</span>
+              <span class="card-title" data-i18n="menu.section_gamepad">手柄设置</span>
             </div>
 
 
@@ -261,6 +260,30 @@
 
 
 
+            <label class="setting-row">
+              <span data-i18n="menu.gamepad_type">手柄类型</span>
+              <select class="gamepad-select" id="gamepad-type">
+                <option value="auto" data-i18n="menu.gamepad_auto">自动识别</option>
+                <option value="xbox">Xbox</option>
+                <option value="playstation">PlayStation</option>
+                <option value="nintendo">Nintendo</option>
+                <option value="generic" data-i18n="menu.gamepad_generic">通用手柄</option>
+              </select>
+            </label>
+
+            <label class="setting-row"><span data-i18n="menu.gamepad_headset">戴耳机</span><input type="checkbox" id="gamepad-headset" checked></label>
+            <label class="setting-row">
+              <span data-i18n="menu.gamepad_light">耳机灯效</span>
+              <select class="gamepad-select" id="gamepad-light">
+                <option value="original" data-i18n="menu.gamepad_light_original">原色</option>
+                <option value="yellow" data-i18n="menu.gamepad_light_yellow">黄绿追光</option>
+                <option value="rainbow" data-i18n="menu.gamepad_light_rgb">柔和虹彩</option>
+              </select>
+            </label>
+            <label class="setting-row"><span data-i18n="menu.show_gamepad_diagram">显示手柄示意图</span><input id="show-gamepad-diagram" type="checkbox" checked></label>
+            <label class="setting-row"><span data-i18n="menu.gamepad_diagram_lock">锁定手柄图位置</span><input id="gamepad-diagram-lock" type="checkbox"></label>
+            <label class="setting-row"><span data-i18n="menu.gamepad_diagram_shell">白底与线条色调</span><select class="gamepad-select" id="gamepad-shell-color"><option value="mist" data-i18n="menu.gamepad_shell_mist">雾白</option><option value="charcoal" data-i18n="menu.gamepad_shell_charcoal">冷灰</option><option value="sand" data-i18n="menu.gamepad_shell_sand">暖沙</option><option value="blush" data-i18n="menu.gamepad_shell_blush">浅粉</option><option value="yellow" data-i18n="menu.gamepad_shell_yellow">奶油黄</option><option value="blue" data-i18n="menu.gamepad_shell_blue">雾蓝</option></select></label>
+            <label class="setting-row"><span data-i18n="menu.gamepad_diagram_pressed">按下高亮</span><select class="gamepad-select" id="gamepad-pressed-color"><option value="green" data-i18n="menu.gamepad_pressed_green">青绿</option><option value="gold" data-i18n="menu.gamepad_pressed_gold">金黄</option><option value="blue" data-i18n="menu.gamepad_pressed_blue">冰蓝</option><option value="violet" data-i18n="menu.gamepad_pressed_violet">淡紫</option><option value="pink" data-i18n="menu.gamepad_pressed_pink">亮粉</option><option value="red" data-i18n="menu.gamepad_pressed_red">珊瑚红</option></select></label>
             <button class="toggle-row" data-action="toggle-lock" type="button" role="switch" aria-checked="false" id="sw-lock">
               <span class="toggle-label-wrap">
                 <span class="toggle-label" data-i18n="menu.toggle_lock_short">鼠标穿透锁定</span>
@@ -271,7 +294,19 @@
           </section>
         </div>
 
-        <!-- Tab 3: System, AI/MCP & OBS -->
+        <div class="tab-panel hidden" data-tab-panel="sound">
+          <section class="menu-card" id="input-audio-settings">
+            <div class="card-head"><span class="card-title" data-i18n="tray.input_audio_menu">键鼠音效</span></div>
+            <button class="setting-row toggle-row" data-action="toggle-typing-sound" type="button" role="switch" aria-checked="false" id="sw-typing-sound"><span class="toggle-label" data-i18n="tray.typing_sound_toggle">键盘敲击声</span><span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span></button>
+            <label class="setting-row"><span data-i18n="menu.keyboard_tone">键盘音色</span><span class="input-tone-controls"><select data-dita="keyboardTone" aria-label="键盘音色"></select><button type="button" data-dita-preview="keyboard" data-i18n="menu.preview_sound">试听</button></span></label>
+            <label class="setting-row"><span data-i18n="menu.keyboard_volume">键盘音量</span><input type="range" min="0" max="1" step="0.01" value="0.5" data-dita="keyboardVolume"></label>
+            <button class="setting-row toggle-row" data-action="toggle-mouse-sound" type="button" role="switch" aria-checked="false" id="sw-mouse-sound"><span class="toggle-label" data-i18n="tray.mouse_sound_toggle">鼠标点击声</span><span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span></button>
+            <label class="setting-row"><span data-i18n="menu.mouse_tone">鼠标音色</span><span class="input-tone-controls"><select data-dita="mouseTone" aria-label="鼠标音色"></select><button type="button" data-dita-preview="mouse" data-i18n="menu.preview_sound">试听</button></span></label>
+            <label class="setting-row"><span data-i18n="menu.mouse_volume">鼠标音量</span><input type="range" min="0" max="1" step="0.01" value="0.5" data-dita="mouseVolume"></label>
+          </section>
+        </div>
+
+        <!-- System, AI/MCP & OBS -->
         <div class="tab-panel hidden" data-tab-panel="system">
           <!-- Card 1: General Settings -->
           <section class="menu-card">

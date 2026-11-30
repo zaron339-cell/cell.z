@@ -1,0 +1,190 @@
+.gamepad-diagram {
+  color: #242d32;
+  user-select: none;
+}
+
+.gamepad-diagram[hidden] {
+  display: none;
+}
+
+.gamepad-diagram svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.pad-body {
+  fill: var(--pad-shell, #f7f8f5);
+  stroke: var(--pad-outline, #546363);
+  stroke-width: 2.6;
+}
+
+.pad-grip {
+  fill: none;
+  stroke: var(--pad-grip, #d3dcd7);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.pad-surface {
+  fill: var(--pad-button, #dbe4e0);
+  stroke: var(--pad-outline, #677777);
+  stroke-width: 1.6;
+}
+
+.pad-stick-well,
+.pad-dpad-well {
+  fill: var(--pad-ring, #b6c4bf);
+  stroke: var(--pad-outline, #677777);
+  stroke-width: 1.5;
+}
+
+.pad-stick-rim {
+  fill: none;
+  stroke: var(--pad-outline, #9caba5);
+  stroke-width: 1.3;
+}
+
+.pad-mark {
+  fill: var(--pad-mark, #314042);
+  font: 700 13px system-ui, sans-serif;
+  dominant-baseline: central;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.pad-control.is-pressed .pad-surface,
+.pad-control .is-moved .pad-surface {
+  fill: var(--pad-pressed, #a5ec70);
+  stroke: var(--pad-pressed-edge, #287043);
+  stroke-width: 2.8;
+}
+
+.pad-control.is-pressed .pad-mark {
+  fill: #163827;
+}
+
+.pad-control.is-pressed .pad-stick-rim,
+.pad-control .is-moved .pad-stick-rim {
+  stroke: var(--pad-pressed-edge, #4c9954);
+}
+
+.pad-control[role="button"] {
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+}
+
+.pad-control[role="button"]:focus-visible .pad-surface {
+  stroke: #266f52;
+  stroke-width: 3;
+}
+
+.desktop-gamepad-diagram {
+  position: absolute;
+  right: 2%;
+  bottom: 2%;
+  width: 32%;
+  max-width: 160px;
+  pointer-events: none;
+}
+
+.preview-pet-stage {
+  position: relative;
+}
+
+.preview-gamepad-diagram {
+  width: min(100%, 340px);
+  margin: 14px auto;
+}
+
+[data-pad-stick] {
+  transition: transform 75ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pad-stick] {
+    transition: none;
+  }
+}
+
+/* The shell and the pressed controls have independent palettes. */
+.gamepad-diagram[data-shell="charcoal"] {
+  --pad-shell: #f6f7f8;
+  --pad-outline: #626c79;
+  --pad-grip: #d7dce3;
+  --pad-button: #e9edf0;
+  --pad-ring: #dce2e8;
+  --pad-mark: #374351;
+}
+.gamepad-diagram[data-shell="sand"] {
+  --pad-shell: #f9f6f0;
+  --pad-outline: #8a7967;
+  --pad-grip: #e3d8c9;
+  --pad-button: #efe8df;
+  --pad-ring: #e2d6c9;
+  --pad-mark: #514334;
+}
+.gamepad-diagram[data-shell="blush"] {
+  --pad-shell: #fcf5f8;
+  --pad-outline: #886777;
+  --pad-grip: #e9d4df;
+  --pad-button: #f2e5ec;
+  --pad-ring: #e8d6e0;
+  --pad-mark: #563e4d;
+}
+.gamepad-diagram[data-pressed-color="gold"] {
+  --pad-pressed: #ffd17a;
+  --pad-pressed-edge: #925b12;
+}
+.gamepad-diagram[data-pressed-color="blue"] {
+  --pad-pressed: #8cdbff;
+  --pad-pressed-edge: #126487;
+}
+.gamepad-diagram[data-pressed-color="violet"] {
+  --pad-pressed: #c9acf9;
+  --pad-pressed-edge: #6b3d9e;
+}
+
+.gamepad-diagram[data-shell="yellow"] {
+  --pad-shell: #fbf8ed;
+  --pad-outline: #88763e;
+  --pad-grip: #e9dfbb;
+  --pad-button: #f2e9cd;
+  --pad-ring: #e7dcad;
+  --pad-mark: #574a28;
+}
+.gamepad-diagram[data-shell="blue"] {
+  --pad-shell: #f3f8fc;
+  --pad-outline: #5f798b;
+  --pad-grip: #d9e6ef;
+  --pad-button: #e6eef5;
+  --pad-ring: #d7e4ef;
+  --pad-mark: #344b60;
+}
+.gamepad-diagram[data-pressed-color="pink"] {
+  --pad-pressed: #ff98cf;
+  --pad-pressed-edge: #a23771;
+}
+.gamepad-diagram[data-pressed-color="red"] {
+  --pad-pressed: #ff9e88;
+  --pad-pressed-edge: #a94035;
+}
+
+.gamepad-float {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.gamepad-float:active {
+  cursor: grabbing;
+}
+.preview-pet-stage .desktop-gamepad-diagram {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+.preview-pet-stage .desktop-gamepad-diagram[data-locked="true"] {
+  pointer-events: none;
+}

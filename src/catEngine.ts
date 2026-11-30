@@ -1,5 +1,8 @@
 import { ditaResting } from './ditaRest';
+import { DitaGamepadPose, InputDeviceMode, type GamepadSample } from './gamepad';
 import { DitaRenderer } from './ditaOrderedRenderer';
+import { DitaGamepadRenderer } from './ditaGamepadRenderer';
+import type { GamepadLightMode } from './ditaSettings';
 import { ditaHandMode, ditaLeftHandVariant } from './ditaPose';
 import { ChuniaochuangState, spriteFrame } from './chuniaochuangState';
 import { ChuniaochuangRenderer } from './chuniaochuangRenderer';
@@ -1462,6 +1465,7 @@ export class KuroCatEngine {
       Math.abs(this.headsetSpring.x - (this.headphonesOn ? 1 : 0)) > 0.01 ||
       this.fxParticles.some((fx) => fx.kind !== 'z');
     if (hasActiveAction) return 'action';
+    if (this.gamepadMode && this.characterId === 'dita' && this.gamepadHeadset && this.gamepadLighting !== 'original') return 'ambient';
 
     if (this.sleepAmount > 0.95) return 'sleep';
 
@@ -2299,8 +2303,96 @@ export class KuroCatEngine {
     });
   }
 
+  private readonly inputDevice = new InputDeviceMode();
+  private ditaGamepad: DitaGamepadRenderer | null = null;
+  private readonly gamepadPose = new DitaGamepadPose();
+  private lastGamepadExpression: ReturnType<DitaGamepadPose['expression']> = 'normal';
+  private gamepadHeadset = true;
+  private gamepadLighting: GamepadLightMode = 'yellow';
+
+  public setGamepadAppearance(headset: boolean, lighting: GamepadLightMode): void {
+    if (headset === this.gamepadHeadset && lighting === this.gamepadLighting) return;
+    this.gamepadHeadset = headset;
+    this.gamepadLighting = lighting;
+    this.wakeAction();
+  }
+
+  get gamepadMode(): boolean {
+    return this.inputDevice.current === 'gamepad';
+  }
+
+  private get showGamepadMouse(): boolean {
+    return !this.privacyMode && (this.mouseLeftDown || this.mouseRightDown || this.mouseMiddleDown ||
+      performance.now() - Math.max(this.lastMouseMoveAt, this.lastMouseClickAt) < 1200);
+  }
+
+  public trackGamepad(active: boolean, sample?: GamepadSample): void {
+    const wasGamepad = this.gamepadMode;
+    const now = performance.now();
+    this.inputDevice.gamepad(active, now);
+    if (!wasGamepad && this.gamepadMode) {
+      this.gamepadPose.reset(now);
+      for (const key of [...this.heldKeys.keys()]) this.onKeyUp(key);
+      this.bubbles.length = 0;
+      this.wakeAction(now);
+    }
+    if (!this.gamepadMode || this.characterId !== 'dita') return;
+    if (this.privacyMode) {
+      this.gamepadPose.reset(now);
+      this.lastGamepadExpression = 'normal';
+      return;
+    }
+    const movedArms = this.gamepadPose.update(sample?.key, sample?.buttons ?? [], now);
+    const expression = this.gamepadPose.expression(now);
+    if (movedArms || expression !== this.lastGamepadExpression) this.wakeAction(now);
+    this.lastGamepadExpression = expression;
+  }
+
+  public acceptKeyboardInput(repeat: boolean, injected = false): boolean {
+    const wasGamepad = this.gamepadMode;
+    const accept = this.inputDevice.keyboard(repeat, performance.now(), injected);
+    if (wasGamepad && accept) {
+      this.gamepadPose.reset(performance.now());
+      this.wakeAction();
+    }
+    return accept;
+  }
+
+  private gamepadArtPlacement() {
+    return {
+      center: this.catCenterX + 12,
+      top: this.catTopY - 14,
+      height: this.catBaseY - this.catTopY + 62,
+    };
+  }
+
+  public onGamepadPresses(labels: readonly string[]): void {
+    if (!labels.length || !this.showKeyBubbles || this.privacyMode) return;
+    const visible = labels.slice(-6);
+    const now = performance.now();
+    if (this.characterId === 'dita' && this.gamepadMode) {
+      const { center, top, height } = this.gamepadArtPlacement();
+      const relaxed = this.gamepadPose.expression(now) === 'relaxed';
+      const controllerLeft = relaxed ? 601 : 575;
+      const controllerTop = relaxed ? 832 :
+        this.gamepadPose.lowered(now) ? 816 : 802;
+      const x = center + (controllerLeft - 760) * height / 960 - 16;
+      const y = top + (controllerTop - 238) * height / 960;
+      visible.forEach((label, index) => {
+        this.spawnBubble(label, false, x - (index % 2) * 35, now, y + Math.floor(index / 2) * 28, true);
+      });
+    } else {
+      visible.forEach((label, index) => {
+        const offset = (index - (visible.length - 1) / 2) * 35;
+        this.spawnBubble(label, false, this.kbCenterX + offset, now);
+      });
+    }
+    this.wakeAction(now);
+  }
+
   public onMouseDown(button: string): void {
-    if (this.characterId === 'chuniaochuang' && !this.privacyMode) {
+    const { x, y } = this.chuniaochuangState.cursor;
+    if (this.characterId === 'chuniaochuang' && !this.privacyMode && this.hitTestCatZoneLogical(x, y) === 'head') {
       this.chuniaochuangState.click(button, performance.now());
     }
     const label = mouseLabel(button);
@@ -2310,7 +2402,10 @@ export class KuroCatEngine {
     const offset = button === 'left' ? 7 : button === 'right' ? -7 : button === 'side1' ? -14 : button === 'side2' ? -20 : 0;
     this.spawnBubble(label, false, mx + offset, performance.now(), my + 6);
     this.wakeAction();
-    if (button === 'side1' || button === 'side2') return;
+    if (button === 'side1' || button === 'side2') {
+      if (this.gamepadMode) this.lastMouseClickAt = performance.now();
+      return;
+    }
     const now = performance.now();
     this.wakeCat(now, 'abrupt');
     this.squashSpring.kick(1.2);
@@ -2416,7 +2511,7 @@ export class KuroCatEngine {
     return this.hitTestCatZoneLogical(lx, ly) === 'head';
   }
 
-  public getPettingLogicalBounds(): {left:number;top:number;right:number;bottom:number} | null {
+  private getPettingHead() {
     if(!['dita','chuniaochuang'].includes(this.characterId)||this.privacyMode||this.peekAmount>=.004||this.peekEdge!=='none'||this.peekPreviewEdge!=='none')return null;
     let x:number,y:number,rx:number,ry:number;
     if(this.characterId==='dita'){
@@ -2426,11 +2521,19 @@ export class KuroCatEngine {
       const s=(this.catBaseY-this.catTopY)/1733;
       x=this.catCenterX+(980-1079)*s;y=this.catBaseY+(760-1839)*s;rx=500*s;ry=580*s;
     }
-    return {left:x-rx-32,top:y-ry,right:x+rx+32,bottom:y+ry};
+    return { x, y, rx, ry };
+  }
+
+  public getPettingLogicalBounds(horizontalPadding = 64): {left:number;top:number;right:number;bottom:number} | null {
+    const head = this.getPettingHead();
+    if (!head) return null;
+    const { x, y, rx, ry } = head;
+    return { left: x - rx - horizontalPadding, top: y - ry, right: x + rx + horizontalPadding, bottom: y + ry };
   }
 
   public getPettingViewportBounds(): [number,number,number,number] | null {
-    const b=this.getPettingLogicalBounds();if(!b)return null;
+    // Native cursor positions arrive globally. Tracking a wider sweep needs no extra click capture.
+    const b=this.getPettingLogicalBounds(32);if(!b)return null;
     const t=this.getViewportTransform();
     return [(t.offsetX+b.left*t.uniformScale)/this.canvas.width,(t.offsetY+b.top*t.uniformScale)/this.canvas.height,
       (t.offsetX+b.right*t.uniformScale)/this.canvas.width,(t.offsetY+b.bottom*t.uniformScale)/this.canvas.height];
@@ -2446,11 +2549,12 @@ export class KuroCatEngine {
     const now = performance.now();
     if (['dita','chuniaochuang'].includes(this.characterId)) {
       const x = relX * this.logicalW, y = relY * this.logicalH;
-      const canPet = input === 'pointer' && !this.privacyMode && this.peekAmount < 0.004 && this.peekEdge === 'none' && this.peekPreviewEdge === 'none';
-      const bounds=this.getPettingLogicalBounds();
-      const overHead = canPet && bounds!==null && x>=bounds.left&&x<=bounds.right&&y>=bounds.top&&y<=bounds.bottom;
+      const head = this.getPettingHead();
+      const bounds = this.getPettingLogicalBounds();
+      const overHead = input === 'pointer' && bounds !== null && x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
+      const center = head ? { x: head.x, y: head.y, rx: head.rx / 2, ry: head.ry / 2 } : undefined;
       const moved = Math.hypot(x - this.chuniaochuangState.cursor.x, y - this.chuniaochuangState.cursor.y) > 0.5;
-      this.chuniaochuangState.move(x, y, overHead, now);
+      this.chuniaochuangState.move(x, y, overHead, now, center);
       const petting = this.chuniaochuangState.isPetting(now);
       this.canvas.style.cursor = petting&&!this.canvas.matches('.pet-pressed,.pet-dragging') ? 'none' : '';
       if (petting && moved) this.wakeCat(now, 'gentle');
@@ -2626,12 +2730,14 @@ export class KuroCatEngine {
     };
   }
 
-  private spawnBubble(label: string, isSpace: boolean, keyX: number, now: number, keyY = this.kbCenterY): void {
+  private spawnBubble(label: string, isSpace: boolean, keyX: number, now: number, keyY = this.kbCenterY, upperLeft = false): void {
     if (this.bubbles.length >= 6) {
       this.bubbles.shift();
     }
     if (!this.showKeyBubbles || this.privacyMode) return;
-    const flight = createFlight(keyX, keyY - 12);
+    const flight = upperLeft
+      ? { x: keyX, y: keyY - 12, drift: -34, rise: 48, straight: true }
+      : createFlight(keyX, keyY - 12);
     this.bubbles.push({ id: this.nextBubbleId++, label, isSpace, flight,
       x: flight.x, y: flight.y, targetX: flight.x, targetY: flight.y,
       rot: 0, createdAt: now, lifetime: 1000 + Math.random() * 200 });
@@ -3595,10 +3701,38 @@ export class KuroCatEngine {
     const breath = Math.sin(this.breathPhase) * (1.0 + this.sleepAmount * 0.65);
     const purrShift = this.squintAmount > 0.4 ? Math.sin(this.elapsed * 22) * 0.45 * this.squintAmount : 0;
 
+    const gamepad = this.gamepadMode;
+    const showMouse = !gamepad || this.showGamepadMouse;
+    if (this.characterId === 'dita' && gamepad) {
+      this.ditaGamepad ??= new DitaGamepadRenderer(() => this.wakeAction());
+      if (this.ditaGamepad.ready) {
+        const now = performance.now();
+        if (showMouse && this.peekAmount < 0.78) this.drawMiniMouse(ctx);
+        ctx.save();
+        if (this.peekAmount > .004) {
+          const { tx, ty, rot, pivotX, pivotY } = this.peekTransform;
+          ctx.translate(pivotX + tx, pivotY + ty);
+          ctx.rotate(rot);
+          ctx.translate(-pivotX, -pivotY);
+        }
+        this.ditaGamepad.render(ctx, {
+          ...this.gamepadArtPlacement(), time: this.elapsed,
+          gazeX: this.lastMouseNX, gazeY: this.lastMouseNY,
+          lowered: !this.privacyMode && this.gamepadPose.lowered(now),
+          expression: this.privacyMode ? 'normal' : this.gamepadPose.expression(now),
+          headset: this.gamepadHeadset, lighting: this.gamepadLighting, private: this.privacyMode,
+        });
+        ctx.restore();
+        this.canvas.style.cursor = '';
+        if (this.peekAmount < 0.4) this.drawKeyBubbles(ctx);
+        ctx.restore();
+        return;
+      }
+    }
     if (this.characterId === 'dita' && this.ditaRenderer) {
-      const resting=ditaResting(performance.now(),this.lastAnyKeyAt,this.heldKeys.size>0);
+      const resting=gamepad||ditaResting(performance.now(),this.lastAnyKeyAt,this.heldKeys.size>0);
       const mode=resting||this.chuniaochuangState.isPetting(performance.now())?'idle':this.getDitaHandMode();
-      const pose={center:this.catCenterX,top:this.catTopY,base:this.catBaseY,deskTop:this.kbCenterY-this.kbHeight/2,time:this.elapsed,
+      const pose={center:this.catCenterX,top:this.catTopY,base:this.catBaseY,deskTop:gamepad?this.logicalH:this.kbCenterY-this.kbHeight/2,time:this.elapsed,
         lean:this.getChuniaochuangLean(),gazeX:this.lastMouseNX,gazeY:this.lastMouseNY,
         resting,petX:this.chuniaochuangState.cursor.x,mode,privacy:this.privacyMode,happy:this.chuniaochuangState.isPetting(performance.now()),
         leftVariant:ditaLeftHandVariant(this.leftPaw.mode==='poke'?this.leftPaw.target.x:null,this.kbCenterX,this.kbWidth),
@@ -3607,7 +3741,7 @@ export class KuroCatEngine {
         right:this.rightPaw.mode==='poke'?this.rightPaw.pos:null};
       const peek=Math.max(0,Math.min(1,this.peekAmount));
       this.ditaRenderer.render(ctx,pose,kind=>{
-        if(peek>=.78)return;
+        if(peek>=.78 || (kind==='mouse' ? !showMouse : gamepad))return;
         ctx.save();ctx.globalAlpha=Math.max(0,1-peek*1.35);ctx.translate(0,peek*54);
         if(kind==='mouse')this.drawMiniMouse(ctx);else this.drawKeyboard(ctx);
         ctx.restore();
@@ -3626,8 +3760,8 @@ export class KuroCatEngine {
         gazeX: this.lastMouseNX, gazeY: this.lastMouseNY,
         mood: this.chuniaochuangState.mood(performance.now(), this.privacyMode, this.sleepAmount > 0.6),
         lean: this.getChuniaochuangLean(),
-        left: this.leftPaw.mode === 'poke' ? this.leftPaw.pos : restHands.left,
-        right: this.rightPaw.mode === 'poke' ? this.rightPaw.pos : restHands.right,
+        left: gamepad && !showMouse ? null : this.leftPaw.mode === 'poke' ? this.leftPaw.pos : restHands.left,
+        right: gamepad ? null : this.rightPaw.mode === 'poke' ? this.rightPaw.pos : restHands.right,
       };
       const peek = Math.max(0, Math.min(1, this.peekAmount));
       const drawSprite = (phase: 'body' | 'hands' | 'foreground') => {
@@ -3642,7 +3776,9 @@ export class KuroCatEngine {
       drawSprite('body');
       if (peek < 0.78) {
         ctx.save(); ctx.globalAlpha = Math.max(0, 1 - peek * 1.35); ctx.translate(0, peek * 54);
-        this.drawMiniMouse(ctx); this.drawKeyboard(ctx); ctx.restore();
+        if (showMouse) this.drawMiniMouse(ctx);
+        if (!gamepad) this.drawKeyboard(ctx);
+        ctx.restore();
       }
       drawSprite('hands');
       drawSprite('foreground');
@@ -3678,8 +3814,8 @@ export class KuroCatEngine {
           ctx.globalAlpha = Math.max(0, 1 - peekP * 1.35);
           ctx.translate(0, peekP * 54);
         }
-        this.drawMiniMouse(ctx);
-        this.drawKeyboard(ctx);
+        if (showMouse) this.drawMiniMouse(ctx);
+        if (!gamepad) this.drawKeyboard(ctx);
         ctx.restore();
       }
 
@@ -3729,8 +3865,8 @@ export class KuroCatEngine {
         ctx.globalAlpha = Math.max(0, 1 - peekP * 1.35);
         ctx.translate(0, peekP * 54);
       }
-      this.drawMiniMouse(ctx);
-      this.drawKeyboard(ctx);
+      if (showMouse) this.drawMiniMouse(ctx);
+      if (!gamepad) this.drawKeyboard(ctx);
       ctx.restore();
     }
 
@@ -5279,7 +5415,7 @@ export class KuroCatEngine {
     ctx.stroke();
 
     ctx.restore();
-    if(this.characterId==='dita'&&this.ditaRenderer&&ditaResting(performance.now(),this.lastAnyKeyAt,this.heldKeys.size>0)){
+    if(this.characterId==='dita'&&this.ditaRenderer&&(this.gamepadMode||ditaResting(performance.now(),this.lastAnyKeyAt,this.heldKeys.size>0))){
       this.ditaRenderer.drawRestCat(ctx,{x:mx,y:my},(this.catBaseY-this.catTopY)/833);
     }
   }

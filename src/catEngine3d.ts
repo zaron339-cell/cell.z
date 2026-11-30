@@ -1159,7 +1159,7 @@ export class KuroCatEngine3D {
       const eyeMesh = new THREE.Mesh(eyeGeo, eyeMat);
       eyeMesh.renderOrder = 10;
 
-      // Gentle U-shaped closed arc for sleep / password privacy / blink
+      // Gentle U-shaped closed arc for sleep / privacy mode / blink
       const closedArc = new TaperTube3D(18, 6, this.lidArcMat, 14);
       closedArc.update(
         (t, out) => {
@@ -2542,13 +2542,6 @@ export class KuroCatEngine3D {
     this.renderScale = clamp(scale, 0.2, 2.0);
   }
 
-  public onPrivacyTyping(): void {
-    if (this.privacyMode) {
-      this.sSquash.kick(0.22);
-      this.wakeRendering();
-    }
-  }
-
   public getSleepStatus(): { asleep: boolean; sleepAmt: number; idleSec: number; sleepAfterSec: number } {
     return {
       asleep: this.asleep,
@@ -3285,7 +3278,23 @@ export class KuroCatEngine3D {
     }, 170);
   }
 
-  private spawnKeyPopup(keyId: string, label: string, side: -1 | 1, mouse = false): void {
+  private gamepadMode = false;
+
+  public setGamepadMode(active: boolean): void {
+    if (this.gamepadMode === active) return;
+    this.gamepadMode = active;
+    this.wakeRendering();
+  }
+
+  public onGamepadPresses(labels: readonly string[]): void {
+    const visible = labels.slice(-5);
+    visible.forEach((label, index) => {
+      const offset = (index - (visible.length - 1) / 2) * 0.3;
+      this.spawnKeyPopup('space', label, 1, false, offset);
+    });
+  }
+
+  private spawnKeyPopup(keyId: string, label: string, side: -1 | 1, mouse = false, offsetX = 0): void {
     if (this.peekAmt > 0.35 || this.privacyMode || !this.showKeyBubbles) return;
     const clean = label.length > 6 ? label.slice(0, 6) : label;
     const { tex, aspect } = getPopupTexture(clean);
@@ -3297,7 +3306,7 @@ export class KuroCatEngine3D {
     sprite.renderOrder = 40;
     const kp = mouse ? this.desk.mouseTopWorld(this.tmpV2) : this.desk.keyTopWorld(keyId, this.tmpV2);
     const buttonOffset = mouse ? (label === '左键' ? 0.05 : label === '右键' ? -0.05 : label === '侧键1' ? -0.10 : label === '侧键2' ? -0.14 : 0) : 0;
-    sprite.position.set(kp.x + buttonOffset, kp.y + 0.14, kp.z);
+    sprite.position.set(kp.x + buttonOffset + offsetX, kp.y + 0.14, kp.z);
     this.scene.add(sprite);
     this.popups.push({
       keyId,
@@ -3693,6 +3702,9 @@ export class KuroCatEngine3D {
     this.desk.update(dt, this.leftMouseDown, this.rightMouseDown, deskHopY, this.privacyClose);
     this.desk.deskGroup.position.y = -peek * 1.65;
     this.desk.deskGroup.visible = peek < 0.85;
+    this.desk.boardGroup.visible = !this.gamepadMode;
+    this.desk.mouseGroup.visible = !this.gamepadMode || (!this.privacyMode &&
+      (this.leftMouseDown || this.rightMouseDown || this.elapsed - this.lastMouse < 1.2));
     this.catShadow.visible = this.chromaKeyBg === null && peek < 0.35;
 
     // 4) Spine lean, hunch, squash & breathing on continuous one-piece body (+ scruff lift & pendulum!)
