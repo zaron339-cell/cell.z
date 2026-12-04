@@ -4,7 +4,7 @@
   <p>让桌面多一位陪你敲键盘、动鼠标的桌宠。</p>
   <p>跟随键盘和鼠标操作互动的桌面角色，目前有 dita 和初鸟创可选。</p>
   <p><a href="https://github.com/zaron339-cell/cell.z/releases/latest/download/cell.z-windows-x64-setup.exe"><strong>⬇ 下载 Windows 版本</strong></a></p>
-  <p>1.0.0 首发版 · Windows x64 · 安装版</p>
+  <p>Windows 64 位 · 最新安装版</p>
   <p>
     <img src="docs/images/dita.png" width="300" alt="dita 在 Windows 桌面应用中的实际运行截图" />
     <img src="docs/images/chuniaochuang.png" width="300" alt="初鸟创在 Windows 桌面应用中的实际运行截图" />
