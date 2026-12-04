@@ -118,9 +118,13 @@ let activeTab: MenuTabId = 'appearance';
 let settingsPatchSeq = 0;
 const gamepadSelect = document.querySelector<HTMLSelectElement>('#gamepad-type');
 const gamepadHeadset = document.querySelector<HTMLInputElement>('#gamepad-headset');
+const restEyeFollow = document.querySelector<HTMLInputElement>('#rest-eye-follow')!;
+const restEyeFollowValue = document.querySelector<HTMLOutputElement>('#rest-eye-follow-value')!;
 const gamepadLight = document.querySelector<HTMLSelectElement>('#gamepad-light');
 const diagramLock = document.querySelector<HTMLInputElement>('#gamepad-diagram-lock');
 const showDiagram = document.querySelector<HTMLInputElement>('#show-gamepad-diagram');
+const showDesktopDiagram = document.querySelector<HTMLInputElement>('#show-desktop-gamepad-diagram');
+const desktopGamepadOnly = document.querySelector<HTMLInputElement>('#desktop-gamepad-only');
 const shellColor = document.querySelector<HTMLSelectElement>('#gamepad-shell-color');
 const pressedColor = document.querySelector<HTMLSelectElement>('#gamepad-pressed-color');
 let adminStatus: AdminStatus = { supported: false, elevated: false, macInputDiag: false };
@@ -274,6 +278,11 @@ function syncUI(): void {
   if (gamepadSelect) gamepadSelect.value = settings.gamepadType ?? 'auto';
   if (diagramLock) diagramLock.checked = Boolean(settings.gamepadDiagramLocked);
   if (showDiagram) showDiagram.checked = settings.showGamepadDiagram !== false;
+  if (showDesktopDiagram) {
+    showDesktopDiagram.checked = settings.showDesktopGamepadDiagram !== false;
+    showDesktopDiagram.disabled = settings.showGamepadDiagram === false || settings.desktopGamepadOnly === true;
+  }
+  if (desktopGamepadOnly) desktopGamepadOnly.checked = settings.desktopGamepadOnly === true;
   if (shellColor) shellColor.value = settings.gamepadShellColor || 'mist';
   if (pressedColor) pressedColor.value = settings.gamepadPressedColor || 'green';
   if (gamepadHeadset) gamepadHeadset.checked = settings.gamepadHeadset !== false;
@@ -535,20 +544,21 @@ async function copyAgentHooksConfig(): Promise<void> {
   }
 }
 
-async function copyObsUrl(): Promise<void> {
-  const hint = document.getElementById('obs-copy-hint');
+async function copyObsUrl(gamepad?: 'only' | 'hide'): Promise<void> {
+  const hint = document.getElementById(gamepad ? `obs-copy-${gamepad}-hint` : 'obs-copy-hint');
   try {
     if (!settings.obsEnabled) {
       await applySettingsPatch({ obsEnabled: true });
     }
-    const url = await invoke<string>('get_obs_url');
-    await copyText(url);
+    const url = new URL(await invoke<string>('get_obs_url'));
+    if (gamepad) url.searchParams.set('gamepad', gamepad);
+    await copyText(url.href);
     if (hint) {
       hint.textContent = t('menu.copied_hint');
       hint.classList.add('copied');
       setTimeout(() => {
         hint.classList.remove('copied');
-        hint.textContent = t('menu.obs_hint');
+        hint.textContent = gamepad ? '' : t('menu.obs_hint');
       }, 2000);
     }
   } catch (err) {
@@ -755,9 +765,15 @@ async function bootstrap(): Promise<void> {
         case 'copy-obs':
           void copyObsUrl();
           break;
+        case 'copy-obs-pet':
+          void copyObsUrl('hide');
+          break;
+        case 'copy-obs-gamepad':
+          void copyObsUrl('only');
+          break;
         case 'toggle-obs-hide': {
           const nextHide = !settings.obsHidePet;
-          void applySettingsPatch({ obsHidePet: nextHide });
+          void applySettingsPatch(nextHide ? { obsHidePet: true, desktopGamepadOnly: false } : { obsHidePet: false });
           if (nextHide) {
             closeMenu();
           }
@@ -773,7 +789,7 @@ async function bootstrap(): Promise<void> {
         }
         case 'toggle-live-hide': {
           const nextHide = !settings.liveHidePet;
-          void applySettingsPatch({ liveHidePet: nextHide });
+          void applySettingsPatch(nextHide ? { liveHidePet: true, desktopGamepadOnly: false } : { liveHidePet: false });
           if (nextHide) {
             closeMenu();
           }
@@ -825,6 +841,14 @@ async function bootstrap(): Promise<void> {
   });
   showDiagram?.addEventListener('change', () => {
     void applySettingsPatch({ showGamepadDiagram: showDiagram.checked });
+  });
+  showDesktopDiagram?.addEventListener('change', () => {
+    void applySettingsPatch({ showDesktopGamepadDiagram: showDesktopDiagram.checked });
+  });
+  desktopGamepadOnly?.addEventListener('change', () => {
+    void applySettingsPatch(desktopGamepadOnly.checked
+      ? { desktopGamepadOnly: true, obsHidePet: false, liveHidePet: false }
+      : { desktopGamepadOnly: false });
   });
   shellColor?.addEventListener('change', () => {
     void applySettingsPatch({ gamepadShellColor: shellColor.value });
@@ -903,6 +927,7 @@ async function bootstrap(): Promise<void> {
     const isWin7 = await invoke<boolean>('is_win7_ulw_mode').catch(() => false);
     if (isWin7) {
       document.documentElement.classList.add('win7-ulw-mode');
+      if (desktopGamepadOnly) desktopGamepadOnly.disabled = true;
     }
   }
 
@@ -1034,14 +1059,20 @@ async function bootstrap(): Promise<void> {
 
 void bootstrap();
 
+restEyeFollow.addEventListener('input', () => {
+  restEyeFollowValue.value = `${restEyeFollow.value}%`;
+});
+
 function syncDitaControls(): void {
   menuEl.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-dita]').forEach(el => {
     const key = el.dataset.dita as keyof DitaSettings;
     const val = settings[key];
     if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = key === 'showKeyLabels' ? val !== false : Boolean(val);
     else if (el instanceof HTMLSelectElement) populateAudioOptions(el,key==='keyboardTone'?'keyboard':'mouse',String(val??''));
-    else el.value = String(val ?? 0.5);
+    else el.value = String(val ?? el.defaultValue);
   });
+  restEyeFollow.closest('label')!.classList.toggle('hidden', settings.catBreed !== 'dita');
+  restEyeFollowValue.value = `${restEyeFollow.value}%`;
   inputAudio.settings = settings;
   inputAudio.muted = Boolean(settings.manualPrivacy);
 }

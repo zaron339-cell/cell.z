@@ -7,12 +7,15 @@ export function gamepadLightMode(settings: DitaSettings): GamepadLightMode {
 }
 
 export interface DitaSettings {
+  restEyeFollowPercent?: number;
   showKeyLabels?: boolean;
   manualPrivacy?: boolean;
   gamepadHeadset?: boolean;
   gamepadRgb?: boolean;
   gamepadLightMode?: GamepadLightMode | null;
   showGamepadDiagram?: boolean;
+  showDesktopGamepadDiagram?: boolean;
+  desktopGamepadOnly?: boolean;
   gamepadDiagramLocked?: boolean;
   gamepadShellColor?: string | null;
   gamepadPressedColor?: string | null;

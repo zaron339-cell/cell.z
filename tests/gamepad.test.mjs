@@ -1,9 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DitaGamepadPose, GamepadFeedback, gamepadFamily, InputDeviceMode } from '../src/gamepad.ts';
+import { desktopGamepadDiagram, DitaGamepadPose, GamepadFeedback, gamepadFamily, InputDeviceMode } from '../src/gamepad.ts';
 
 const pad = (device, buttons = [], axes = [], standard = true) => ({
   key: device, device, buttons, axes, standard,
+});
+
+test('desktop controller-only mode stays visible after keyboard input or disconnect', () => {
+  const deviceMode = new InputDeviceMode();
+  const feedback = new GamepadFeedback();
+  feedback.update([pad('Xbox', [true])], 'auto');
+  deviceMode.gamepad(true, 0);
+  assert.equal(desktopGamepadDiagram(feedback.diagram, deviceMode.current === 'gamepad', true, true, 'auto').buttons[0], true);
+  feedback.update([pad('Xbox', [false])], 'auto');
+  deviceMode.gamepad(false, 20);
+  assert.equal(deviceMode.keyboard(false, 250), true);
+  assert.equal(desktopGamepadDiagram(feedback.diagram, deviceMode.current === 'gamepad', false, true, 'auto'), null);
+  assert.equal(desktopGamepadDiagram(feedback.diagram, deviceMode.current === 'gamepad', true, false, 'auto').family, 'xbox');
+  assert.deepEqual(desktopGamepadDiagram(null, false, true, false, 'playstation').buttons, []);
 });
 
 test('identifies common hardware names and vendor IDs, with generic fallback', () => {

@@ -20,6 +20,14 @@ pub async fn sync_gamepad_diagram(app: AppHandle, frame: Option<DiagramFrame>) -
         return Ok(false);
     }
 
+    let (locked, position, visible) = {
+        let state = app.state::<AppState>();
+        let settings = state.settings.lock().unwrap();
+        (settings.gamepad_diagram_locked, settings.gamepad_diagram_position,
+         (settings.desktop_gamepad_only || (settings.show_gamepad_diagram && settings.show_desktop_gamepad_diagram)) &&
+             !crate::capture_hides_desktop(&settings) && !settings.manual_privacy)
+    };
+    let frame = frame.filter(|_| visible);
     *FRAME.lock().unwrap() = frame.clone();
     let existing = app.get_webview_window("gamepad-diagram");
     let Some(frame) = frame else {
@@ -29,11 +37,6 @@ pub async fn sync_gamepad_diagram(app: AppHandle, frame: Option<DiagramFrame>) -
         return Ok(true);
     };
 
-    let (locked, position) = {
-        let state = app.state::<AppState>();
-        let settings = state.settings.lock().unwrap();
-        (settings.gamepad_diagram_locked, settings.gamepad_diagram_position)
-    };
     let window = match existing {
         Some(window) => window,
         None => {

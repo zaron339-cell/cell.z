@@ -1,6 +1,6 @@
 {
   "name": "cell-z",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "cell.z desktop characters with keyboard and mouse feedback",
   "type": "module",

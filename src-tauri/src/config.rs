@@ -1,5 +1,10 @@
 fn dita_true() -> bool { true }
 fn dita_volume() -> f64 { 0.5 }
+fn default_rest_eye_follow_percent() -> f64 { 100.0 }
+
+pub fn normalize_rest_eye_follow_percent(percent: f64) -> f64 {
+    if percent.is_finite() { percent.clamp(0.0, 150.0) } else { default_rest_eye_follow_percent() }
+}
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
@@ -207,6 +212,8 @@ pub enum GamepadLightMode {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppSettings {
+    #[serde(default = "default_rest_eye_follow_percent")]
+    pub rest_eye_follow_percent: f64,
     #[serde(default = "dita_true")]
     pub show_key_labels: bool,
     #[serde(default)]
@@ -246,6 +253,10 @@ pub struct AppSettings {
     pub gamepad_light_mode: Option<GamepadLightMode>,
     #[serde(default = "dita_true")]
     pub show_gamepad_diagram: bool,
+    #[serde(default = "dita_true")]
+    pub show_desktop_gamepad_diagram: bool,
+    #[serde(default)]
+    pub desktop_gamepad_only: bool,
     #[serde(default)]
     pub gamepad_diagram_locked: bool,
     #[serde(default)]
@@ -315,6 +326,8 @@ impl Default for AppSettings {
             gamepad_rgb: false,
             gamepad_light_mode: None,
             show_gamepad_diagram: true,
+            show_desktop_gamepad_diagram: true,
+            desktop_gamepad_only: false,
             gamepad_diagram_locked: false,
             gamepad_shell_color: None,
             gamepad_pressed_color: None,
@@ -322,6 +335,7 @@ impl Default for AppSettings {
             show_key_labels: true, manual_privacy: false, mouse_sound_enabled: false,
             keyboard_tone: "gravastar-v75".to_string(), mouse_tone: "incott-g23".to_string(),
             keyboard_volume: 0.5, mouse_volume: 0.5,
+            rest_eye_follow_percent: default_rest_eye_follow_percent(),
             sound_enabled: true,
             typing_sound_enabled: false,
             autostart: false,
@@ -385,6 +399,7 @@ pub fn load_settings() -> AppSettings {
             parsed.render_mode = "2d".into();
             parsed.scale = parsed.scale.clamp(0.20, 1.50);
             parsed.opacity = normalize_opacity(parsed.opacity);
+            parsed.rest_eye_follow_percent = normalize_rest_eye_follow_percent(parsed.rest_eye_follow_percent);
             parsed.tail_key_mode = normalize_tail_key_mode(&parsed.tail_key_mode);
             parsed.tail_key_ids = normalize_tail_key_ids(&parsed.tail_key_ids);
             parsed.render_mode = normalize_render_mode(&parsed.render_mode);
@@ -661,10 +676,23 @@ mod tests {
         assert_eq!(parsed.gamepad_type, GamepadType::Auto);
         assert!(parsed.gamepad_headset);
         assert!(parsed.show_gamepad_diagram);
+        assert!(parsed.show_desktop_gamepad_diagram);
+        assert!(!parsed.desktop_gamepad_only);
         assert!(!parsed.gamepad_rgb);
         assert_eq!(parsed.tail_key_mode, "smart");
         assert_eq!(parsed.tail_key_ids, default_tail_key_ids());
         assert!(!parsed.typing_sound_enabled);
+        assert_eq!(parsed.rest_eye_follow_percent, 100.0);
+    }
+
+    #[test]
+    fn rest_eye_follow_percent_clamps_and_round_trips() {
+        assert_eq!(normalize_rest_eye_follow_percent(-1.0), 0.0);
+        assert_eq!(normalize_rest_eye_follow_percent(151.0), 150.0);
+        let settings = AppSettings { rest_eye_follow_percent: 65.0, ..AppSettings::default() };
+        let saved = serde_json::to_value(settings).unwrap();
+        assert_eq!(saved["restEyeFollowPercent"], 65.0);
+        assert_eq!(serde_json::from_value::<AppSettings>(saved).unwrap().rest_eye_follow_percent, 65.0);
     }
 
     #[test]

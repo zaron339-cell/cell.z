@@ -387,6 +387,16 @@ pub fn is_pet_visible(app: &AppHandle) -> bool {
 }
 
 pub fn set_pet_visible(app: &AppHandle, visible: bool) {
+    let (visible, capture_hidden) = {
+        let state = app.state::<AppState>();
+        let settings = state.settings.lock().unwrap();
+        (visible && !desktop_gamepad_only(&settings), !visible && capture_hides_desktop(&settings))
+    };
+    if capture_hidden {
+        if let Some(diagram) = app.get_webview_window("gamepad-diagram") {
+            let _ = diagram.hide();
+        }
+    }
     #[cfg(windows)]
     let on_top = app
         .state::<AppState>()
@@ -461,8 +471,20 @@ pub fn set_pet_always_on_top(app: &AppHandle, on_top: bool) {
 static APP_SHUTTING_DOWN: AtomicBool = AtomicBool::new(false);
 static APP_HANDLE_FOR_SHUTDOWN: std::sync::OnceLock<AppHandle> = std::sync::OnceLock::new();
 
-pub(crate) fn should_hide_desktop_pet(s: &AppSettings) -> bool {
+pub(crate) fn capture_hides_desktop(s: &AppSettings) -> bool {
     (s.obs_enabled && s.obs_hide_pet) || (s.live_capture_enabled && s.live_hide_pet)
+}
+
+fn desktop_gamepad_only(s: &AppSettings) -> bool {
+    #[cfg(windows)]
+    if s.desktop_gamepad_only && win_needs_win7_ulw() {
+        return false;
+    }
+    s.desktop_gamepad_only
+}
+
+pub(crate) fn should_hide_desktop_pet(s: &AppSettings) -> bool {
+    capture_hides_desktop(s) || desktop_gamepad_only(s)
 }
 
 pub fn shutdown_pet_windows() {
@@ -929,6 +951,7 @@ fn update_settings(app: AppHandle, state: State<'_, AppState>, mut patch: AppSet
     patch.scale = patch.scale.clamp(0.20, 1.50);
     patch.opacity = config::normalize_opacity(patch.opacity);
     patch.keyboard_volume = if patch.keyboard_volume.is_finite() { patch.keyboard_volume.clamp(0.0, 1.0) } else { 0.5 };
+    patch.rest_eye_follow_percent = config::normalize_rest_eye_follow_percent(patch.rest_eye_follow_percent);
     patch.mouse_volume = if patch.mouse_volume.is_finite() { patch.mouse_volume.clamp(0.0, 1.0) } else { 0.5 };
     let clean_breed = sanitize_cat_id(&patch.cat_breed);
     patch.cat_breed = if cat_exists(&clean_breed) {
@@ -964,6 +987,7 @@ fn update_settings(app: AppHandle, state: State<'_, AppState>, mut patch: AppSet
         prev_scale,
         prev_layout,
         prev_hide_pet,
+        prev_capture_hides_desktop,
         prev_live_enabled,
         prev_language,
     ) = {
@@ -973,6 +997,7 @@ fn update_settings(app: AppHandle, state: State<'_, AppState>, mut patch: AppSet
             s.scale,
             s.keyboard_layout.clone(),
             should_hide_desktop_pet(&s),
+            capture_hides_desktop(&s),
             s.live_capture_enabled,
             s.language.clone(),
         )
@@ -985,10 +1010,6 @@ fn update_settings(app: AppHandle, state: State<'_, AppState>, mut patch: AppSet
     obs::sync_obs_server(&app, patch.obs_enabled, patch.obs_port);
 
     let next_hide_pet = should_hide_desktop_pet(&patch);
-    if next_hide_pet != prev_hide_pet && !state.paused_guard.load(Ordering::Relaxed) {
-        set_pet_visible(&app, !next_hide_pet);
-    }
-
     let size_changed = (patch.scale - prev_scale).abs() > 0.005 || patch.keyboard_layout != prev_layout;
     #[cfg(windows)]
     if win_needs_win7_ulw() {
@@ -1039,6 +1060,11 @@ fn update_settings(app: AppHandle, state: State<'_, AppState>, mut patch: AppSet
         }
         *s = patch.clone();
         save_settings(&s);
+    }
+    if (next_hide_pet != prev_hide_pet || capture_hides_desktop(&patch) != prev_capture_hides_desktop)
+        && !state.paused_guard.load(Ordering::Relaxed)
+    {
+        set_pet_visible(&app, !next_hide_pet);
     }
     let live_needs_sync = patch.live_capture_enabled != prev_live_enabled
         || (patch.live_capture_enabled && patch.keyboard_layout != prev_layout)
@@ -5955,6 +5981,8 @@ pub fn run() {
             get_app_version,
             update_settings,
             start_gamepad_polling,
+            obs::publish_capture_gamepads,
+            obs::get_capture_gamepads,
             gamepad_overlay::sync_gamepad_diagram,
             gamepad_overlay::get_gamepad_diagram,
             gamepad_overlay::save_gamepad_diagram_position,
@@ -6270,13 +6298,12 @@ mod side_menu_layout_tests {
     }
 
     #[test]
-    fn places_scheme_a_298px_side_menu_with_zero_overlap() {
-        assert!((super::SIDE_MENU_LOGICAL_W - 298.0).abs() < 1e-6);
+    fn places_current_side_menu_with_zero_overlap() {
         let pet = (1580, 620, 315, 410);
         let work = (0, 0, 1920, 1040);
-        let menu = (298, 568);
+        let menu = (super::SIDE_MENU_LOGICAL_W.round() as i32, 568);
         let (mx, my) = compute_side_menu_pos(pet, work, menu, 10, 10);
-        assert_eq!(mx, 1580 - 298 - 10);
+        assert_eq!(mx, pet.0 - menu.0 - 10);
         assert!(mx + menu.0 <= pet.0);
         assert_eq!(my, 620 + 410 - 568);
     }
@@ -6706,6 +6733,22 @@ mod side_menu_layout_tests {
         assert!(super::should_hide_desktop_pet(&s), "still hidden while OBS hide is active");
         s.obs_hide_pet = false;
         assert!(!super::should_hide_desktop_pet(&s));
+    }
+
+    #[test]
+    fn desktop_gamepad_only_does_not_hide_the_controller_as_capture_does() {
+        let mut s = crate::config::AppSettings::default();
+        s.desktop_gamepad_only = true;
+        assert!(!super::capture_hides_desktop(&s));
+        #[cfg(windows)]
+        if super::win_needs_win7_ulw() {
+            assert!(!super::should_hide_desktop_pet(&s));
+            return;
+        }
+        assert!(super::should_hide_desktop_pet(&s));
+        s.obs_enabled = true;
+        s.obs_hide_pet = true;
+        assert!(super::capture_hides_desktop(&s));
     }
 
     #[cfg(windows)]

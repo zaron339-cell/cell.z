@@ -35,6 +35,14 @@
       .hidden {
         display: none !important;
       }
+      #obs-gamepad.gamepad-only {
+        inset: 0;
+        width: auto;
+        max-width: none;
+      }
+      #obs-gamepad.gamepad-only svg {
+        height: 100%;
+      }
       #live-toolbar {
         position: fixed;
         top: 10px;
@@ -169,6 +177,7 @@
   <body>
     <canvas id="obs-canvas" aria-label="KuroCat OBS Transparent Source"></canvas>
     <canvas id="obs-canvas-3d" class="hidden" aria-label="KuroCat OBS 3D Transparent Source"></canvas>
+    <div id="obs-gamepad" class="gamepad-diagram desktop-gamepad-diagram" hidden></div>
     <div id="live-toolbar" class="hidden" role="toolbar" aria-label="KuroCat Live Chroma Controls">
       <span class="live-grip" title="拖动窗口">
         <span class="live-grip-dots" aria-hidden="true">⋮⋮</span>

@@ -1,6 +1,8 @@
 name: Windows installer and release
 on:
   push:
+    branches: [main]
+    paths: ['package.json']
     tags: ['v*']
   workflow_dispatch:
 permissions:
@@ -35,11 +37,33 @@ jobs:
           if ((rustc -vV | Out-String) -notmatch 'host: x86_64-pc-windows-msvc') { throw 'Windows x64 Rust host required' }
           node scripts/check-release-version.mjs $env:RELEASE_TAG
           if ($LASTEXITCODE -ne 0) { throw 'Release versions do not match' }
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          "RELEASE_TAG=v$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - run: npm ci
       - run: npm test
         env:
           CELLZ_REQUIRE_AUDIO: '1'
       - run: node --test tests/release-version.test.mjs
+      - name: Verify OBS controller and character rendering
+        run: |
+          npx playwright install chromium
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot prepare browser tests' }
+          $server = Start-Process node -ArgumentList 'node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '1420', '--strictPort' -WindowStyle Hidden -PassThru
+          try {
+            $ready = $false
+            for ($attempt = 0; $attempt -lt 30; $attempt++) {
+              try {
+                Invoke-WebRequest 'http://127.0.0.1:1420/obs.html' -UseBasicParsing | Out-Null
+                $ready = $true
+                break
+              } catch { Start-Sleep -Seconds 1 }
+            }
+            if (-not $ready) { throw 'Browser test server did not start' }
+            foreach ($test in @('browser-obs-gamepad', 'browser-blink', 'browser-rest')) {
+              node "tests/$test.mjs"
+              if ($LASTEXITCODE -ne 0) { throw "Browser test failed: $test" }
+            }
+          } finally { Stop-Process -Id $server.Id -ErrorAction SilentlyContinue }
       - name: Build Windows x64 NSIS installer
         run: npm run tauri:build -- --bundles nsis --ci
       - name: Inspect and name release assets
@@ -52,10 +76,9 @@ jobs:
           path: dist-release/
           if-no-files-found: error
       - name: Publish verified installer
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           $existing = gh release view $env:RELEASE_TAG --json isDraft 2>$null
           if ($LASTEXITCODE -eq 0) {
@@ -73,7 +96,9 @@ jobs:
           录音保留各自的 MIT、CC BY 4.0 或 CC0 许可，作者与来源声明随安装包附带。
           下方 Source code 是供开发者使用的源码，不是软件安装包。
           '@ | Set-Content release-notes.md -Encoding utf8
-            gh release create $env:RELEASE_TAG --draft --verify-tag --title "cell.z $env:RELEASE_TAG · Windows" --notes-file release-notes.md
+            node --input-type=module -e "import fs from 'node:fs'; const section=fs.readFileSync('CHANGELOG.md','utf8').split(/^## /m).find(s=>s.startsWith(process.env.RELEASE_TAG.slice(1)+'\n') || s.startsWith(process.env.RELEASE_TAG.slice(1)+'\r\n')); if (!section) throw Error('Missing release changelog'); fs.writeFileSync('release-notes.md', '## 更新内容\n\n'+section.slice(section.indexOf('\n')+1).trim()+'\n\n'+fs.readFileSync('release-notes.md','utf8'));"
+            if ($LASTEXITCODE -ne 0) { throw 'Cannot prepare release notes' }
+            gh release create $env:RELEASE_TAG --draft --target $env:GITHUB_SHA --title "cell.z $env:RELEASE_TAG · Windows" --notes-file release-notes.md
             if ($LASTEXITCODE -ne 0) { throw 'Cannot create release draft' }
           }
           gh release upload $env:RELEASE_TAG dist-release/cell.z-windows-x64-setup.exe dist-release/cell.z-windows-x64-SHA256SUMS.txt --clobber

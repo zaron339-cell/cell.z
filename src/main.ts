@@ -2,7 +2,7 @@ import { gamepadLightMode, type DitaSettings } from './ditaSettings';
 import { inputAudio } from './inputAudio';
 import './style.css';
 import { GamepadDiagram } from './gamepadDiagram';
-import { browserGamepadSamples, GamepadFeedback, type GamepadPreference, type GamepadSample } from './gamepad';
+import { browserGamepadSamples, desktopGamepadDiagram, GamepadFeedback, type GamepadPreference, type GamepadSample } from './gamepad';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -184,6 +184,11 @@ let canvas3dContextMenuListener: ((e: MouseEvent) => void) | null = null;
 let canvas3dDblClickListener: (() => void) | null = null;
 let canvas3dDirty = false;
 let settingsPatchSeq = 0;
+
+function captureHidesDesktop(): boolean {
+  return Boolean((settings.obsEnabled && settings.obsHidePet) ||
+    (settings.liveCaptureEnabled && settings.liveHidePet));
+}
 const gamepadSelect = document.querySelector<HTMLSelectElement>('#gamepad-type');
 const menuEl = document.getElementById('context-menu') as HTMLDivElement;
 const breedPillsEl = document.getElementById('breed-pills') as HTMLDivElement;
@@ -654,6 +659,7 @@ function syncMenuUI(): void {
   inputAudio.settings = settings;
   inputAudio.muted = Boolean(settings.manualPrivacy);
   engine.setPrivacyMode(inputAudio.muted);
+  engine.setRestEyeFollowPercent(settings.restEyeFollowPercent);
   engine.setGamepadAppearance(settings.gamepadHeadset !== false, gamepadLightMode(settings));
   engine3d?.setPrivacyMode(inputAudio.muted);
   agentCompanion.setPrivacyMode(inputAudio.muted);
@@ -1460,6 +1466,20 @@ async function bootstrap(): Promise<void> {
   const nativeGamepadFeedback = new GamepadFeedback();
   const browserGamepadFeedback = new GamepadFeedback();
   let nativeGamepadsConnected = false;
+  let lastCaptureGamepads = '[]';
+  let captureGamepadUpdates = Promise.resolve();
+  const publishCaptureGamepads = (samples: GamepadSample[]) => {
+    const visible = (settings.obsEnabled || settings.liveCaptureEnabled) && !settings.manualPrivacy && !tailPickerOpen;
+    const next = visible ? samples : [];
+    const signature = JSON.stringify(next);
+    if (signature === lastCaptureGamepads) return;
+    lastCaptureGamepads = signature;
+    captureGamepadUpdates = captureGamepadUpdates.then(() => invoke<void>('publish_capture_gamepads', { samples: next }))
+      .catch(error => {
+        if (lastCaptureGamepads === signature) lastCaptureGamepads = '';
+        console.warn('Could not share controller input with capture:', error);
+      });
+  };
   const diagram = new GamepadDiagram(document.querySelector<HTMLElement>('#desktop-gamepad')!);
   let diagramWindowWorking = true;
   let lastDiagramFrame = '';
@@ -1487,20 +1507,22 @@ async function bootstrap(): Promise<void> {
     void invoke('start_gamepad_polling').catch(() => {});
   }
   window.setInterval(() => {
+    const browserSamples = browserGamepadSamples();
     const presses = browserGamepadFeedback.update(
-      browserGamepadSamples(), settings.gamepadType ?? 'auto',
+      browserSamples, settings.gamepadType ?? 'auto',
       !nativeGamepadsConnected && gamepadFeedbackVisible(),
     );
     const feedback = nativeGamepadsConnected ? nativeGamepadFeedback : browserGamepadFeedback;
+    publishCaptureGamepads(nativeGamepadsConnected ? [] : browserSamples);
     engine.trackGamepad(feedback.active, tailPickerOpen ? undefined : feedback.poseInput);
     engine3d?.setGamepadMode(engine.gamepadMode);
     if (!nativeGamepadsConnected) {
       showGamepadPresses(presses);
     }
-    const state = feedback.diagram;
-    const display = state && engine.gamepadMode && settings.showGamepadDiagram !== false && !settings.manualPrivacy && !tailPickerOpen
-      ? { ...state, family: !settings.gamepadType || settings.gamepadType === 'auto' ? state.detectedFamily : settings.gamepadType }
-      : null;
+    const diagramOnly = !isWin7Ulw && settings.desktopGamepadOnly === true;
+    const showDesktopDiagram = settings.showGamepadDiagram !== false && settings.showDesktopGamepadDiagram !== false;
+    const display = settings.manualPrivacy || tailPickerOpen || captureHidesDesktop() ? null
+      : desktopGamepadDiagram(feedback.diagram, engine.gamepadMode, diagramOnly, showDesktopDiagram, settings.gamepadType ?? 'auto');
     if (!diagramWindowWorking) {
       diagram.setColors(settings);
       diagram.render(display);
@@ -2151,11 +2173,7 @@ async function bootstrap(): Promise<void> {
 
   // Issue #41 safety reminder: when click-through lock was persisted across restarts,
   // briefly show a one-click [解锁] toast so users can never feel trapped (even at 20%-36% scale).
-  if (
-    settings.clickThroughLocked &&
-    !(settings.obsEnabled && settings.obsHidePet) &&
-    !(settings.liveCaptureEnabled && settings.liveHidePet)
-  ) {
+  if (settings.clickThroughLocked && !captureHidesDesktop() && !(settings.desktopGamepadOnly && !isWin7Ulw)) {
     showUpdateToast(formatLockedToastText(true), {
       showUnlock: true,
       autoHideMs: 5200,

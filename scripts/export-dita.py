@@ -65,10 +65,10 @@ for index, layer in enumerate(psd.descendants()):
         # New cheek fill covers the arm's upper edge, before the face outline.
         export_layer(100, update_layers[40], 'update', 40, 'base')
 
-# User adjustment: the rear/right scarf outline must not paint over the hand.
+# Draw the rear scarf outline below both the mouse and keyboard right arms.
 scarf = next(entry for entry in entries if entry['index'] == 29)
 entries.remove(scarf)
-entries.insert(next(i for i, entry in enumerate(entries) if entry['index'] == 19), scarf)
+entries.insert(next(i for i, entry in enumerate(entries) if entry['index'] == 17), scarf)
 
 # Head ornament color sits above the hair; its own outline remains above it.
 ornament = next(entry for entry in entries if entry['index'] == 12)

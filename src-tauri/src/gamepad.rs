@@ -18,6 +18,54 @@ struct Sample {
     standard: bool,
 }
 
+#[cfg(cellz_gameinput)]
+mod background {
+    use super::Sample;
+    use std::{ffi::{c_char, c_void, CStr}, ptr::NonNull};
+
+    type Receive = unsafe extern "C" fn(*mut c_void, u32, u16, *const c_char, *const u8, *const f32);
+
+    extern "C" {
+        fn cellz_open_background_gamepads() -> *mut c_void;
+        fn cellz_read_background_gamepads(handle: *mut c_void, context: *mut c_void, receive: Receive);
+        fn cellz_close_background_gamepads(handle: *mut c_void);
+    }
+
+    pub(super) struct Gamepads(NonNull<c_void>);
+
+    impl Gamepads {
+        pub(super) fn open() -> Option<Self> {
+            NonNull::new(unsafe { cellz_open_background_gamepads() }).map(Self)
+        }
+
+        pub(super) fn read(&self, samples: &mut Vec<Sample>) {
+            unsafe { cellz_read_background_gamepads(self.0.as_ptr(), (samples as *mut Vec<Sample>).cast(), receive) };
+        }
+    }
+
+    impl Drop for Gamepads {
+        fn drop(&mut self) {
+            unsafe { cellz_close_background_gamepads(self.0.as_ptr()) };
+        }
+    }
+
+    unsafe extern "C" fn receive(context: *mut c_void, id: u32, vendor: u16,
+        name: *const c_char, buttons: *const u8, axes: *const f32) {
+        // The C++ reader passes a standard-layout sample synchronously.
+        let samples = unsafe { &mut *context.cast::<Vec<Sample>>() };
+        let buttons = unsafe { *buttons.cast::<[u8; 16]>() };
+        let axes = unsafe { *axes.cast::<[f32; 4]>() };
+        let name = if name.is_null() { "".into() } else { unsafe { CStr::from_ptr(name) }.to_string_lossy() };
+        samples.push(Sample {
+            key: format!("gameinput-{id}"),
+            device: format!("{name} VID {vendor:04x}"),
+            buttons: buttons.map(|button| button != 0),
+            axes: axes.map(|axis| (f64::from(axis) * 20.0).round() / 20.0),
+            standard: true,
+        });
+    }
+}
+
 fn read_pad(pad: &Gamepad, key: String, device: String) -> Option<Sample> {
     let reading = pad.GetCurrentReading().ok()?;
     let down = |button: Button| reading.Buttons.0 & button.0 != 0;
@@ -64,12 +112,19 @@ fn device_description(pad: &Gamepad) -> String {
 }
 
 fn poll_pads(app: &AppHandle) {
+    #[cfg(cellz_gameinput)]
+    let background = background::Gamepads::open();
     let mut previous = Vec::new();
     let mut devices: Vec<(Gamepad, String, String)> = Vec::new();
     let mut next_id = 0u64;
     while app.get_webview_window("main").is_some() {
         let mut samples = Vec::new();
-        if let Ok(pads) = Gamepad::Gamepads() {
+        #[cfg(cellz_gameinput)]
+        if let Some(background) = &background {
+            background.read(&mut samples);
+        }
+        if samples.is_empty() {
+            if let Ok(pads) = Gamepad::Gamepads() {
             let current: Vec<_> = (0..pads.Size().unwrap_or_default())
                 .filter_map(|index| pads.GetAt(index).ok())
                 .collect();
@@ -84,8 +139,12 @@ fn poll_pads(app: &AppHandle) {
             samples.extend(devices.iter().filter_map(|(pad, key, device)| {
                 read_pad(pad, key.clone(), device.clone())
             }));
+            }
+        } else {
+            devices.clear();
         }
         if samples != previous {
+            crate::obs::publish_native_capture_gamepads(app, &samples);
             let _ = app.emit_to("main", "kuro-gamepads", &samples);
             previous = samples;
         }
@@ -102,9 +161,7 @@ pub fn start(app: AppHandle) {
     thread::spawn(move || {
         // This worker owns the WinRT controller objects and its COM apartment.
         if unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) }.is_ok() {
-            if Gamepad::Gamepads().is_ok() {
-                poll_pads(&app);
-            }
+            poll_pads(&app);
             unsafe { CoUninitialize() };
         }
         STARTED.store(false, Ordering::Release);

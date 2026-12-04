@@ -11,8 +11,8 @@ try {
  await page.clock.pauseAt(await page.evaluate(()=>Date.now()+1000));
  const drawn=()=>page.evaluate(()=>{
    const e=window.ditaPreview.engine,ctx=document.querySelector('#pet').getContext('2d'),original=ctx.drawImage,list=[];
-   ctx.drawImage=function(...args){if(args[0]?.src)list.push(args[0].src);return original.apply(this,args);};
-   e.render();ctx.drawImage=original;return list;
+   ctx.drawImage=function(...args){if(args[0]?.src&&(args.length!==9||args[1]===0))list.push(args[0].src);return original.apply(this,args);};
+   try { e.render();return list; } finally {ctx.drawImage=original;}
  });
  const isRestBody=s=>s.includes('rest-layer-')&&!/rest-layer-2(48|49|50)\.png/.test(s);
  await page.evaluate(()=>{const e=window.ditaPreview.engine;e.onKeyDown(65,false);e.onKeyUp(65);});

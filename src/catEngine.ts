@@ -265,6 +265,7 @@ export class KuroCatEngine {
   public showKeyLabels = true;
   private characterId = "black";
   private ditaRenderer: DitaRenderer | null = null;
+  private restEyeFollowScale = 1;
   private chuniaochuang: ChuniaochuangRenderer | null = null;
   private chuniaochuangState = new ChuniaochuangState();
   private lastWheelBubbleAt = -Infinity;
@@ -2310,6 +2311,13 @@ export class KuroCatEngine {
   private gamepadHeadset = true;
   private gamepadLighting: GamepadLightMode = 'yellow';
 
+  public setRestEyeFollowPercent(percent = 100): void {
+    const scale = Number.isFinite(percent) ? Math.max(0, Math.min(150, percent)) / 100 : 1;
+    if (this.restEyeFollowScale === scale) return;
+    this.restEyeFollowScale = scale;
+    this.wakeAction();
+  }
+
   public setGamepadAppearance(headset: boolean, lighting: GamepadLightMode): void {
     if (headset === this.gamepadHeadset && lighting === this.gamepadLighting) return;
     this.gamepadHeadset = headset;
@@ -3734,7 +3742,7 @@ export class KuroCatEngine {
       const mode=resting||this.chuniaochuangState.isPetting(performance.now())?'idle':this.getDitaHandMode();
       const pose={center:this.catCenterX,top:this.catTopY,base:this.catBaseY,deskTop:gamepad?this.logicalH:this.kbCenterY-this.kbHeight/2,time:this.elapsed,
         lean:this.getChuniaochuangLean(),gazeX:this.lastMouseNX,gazeY:this.lastMouseNY,
-        resting,petX:this.chuniaochuangState.cursor.x,mode,privacy:this.privacyMode,happy:this.chuniaochuangState.isPetting(performance.now()),
+        resting,restEyeFollowScale:this.restEyeFollowScale,petX:this.chuniaochuangState.cursor.x,mode,privacy:this.privacyMode,happy:this.chuniaochuangState.isPetting(performance.now()),
         leftVariant:ditaLeftHandVariant(this.leftPaw.mode==='poke'?this.leftPaw.target.x:null,this.kbCenterX,this.kbWidth),
         peek:Math.max(0,Math.min(1,this.peekAmount)),peekTransform:this.peekTransform,
         left:mode==='mouse'?{x:this.mouseBaseX+this.mouseOffsetX,y:this.mouseBaseY+this.mouseOffsetY}:this.leftPaw.mode==='poke'?this.leftPaw.pos:null,

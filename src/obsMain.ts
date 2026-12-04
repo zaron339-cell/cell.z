@@ -1,4 +1,6 @@
-import { type DitaSettings } from './ditaSettings';
+import { gamepadLightMode, type DitaSettings } from './ditaSettings';
+import { GamepadFeedback, type GamepadPreference, type GamepadSample } from './gamepad';
+import { GamepadDiagram } from './gamepadDiagram';
 import {
   DEFAULT_TAIL_KEY_IDS,
   KuroCatEngine,
@@ -32,6 +34,7 @@ function parseChromaColor(raw: string | null | undefined): LiveChromaColor | nul
 interface ObsAppSettings extends DitaSettings {
   scale?: number;
   showKeyBubbles?: boolean;
+  gamepadType?: GamepadPreference;
   catBreed?: string;
   keyboardLayout?: KeyboardLayoutId;
   keyboardOrientation?: KeyboardOrientation;
@@ -44,7 +47,7 @@ interface ObsAppSettings extends DitaSettings {
 }
 
 type InputEvent =
-  | { kind: 'keyDown'; vk: number; scan: number; repeat: boolean }
+  | { kind: 'keyDown'; vk: number; scan: number; repeat: boolean; injected?: boolean }
   | { kind: 'keyUp'; vk: number; scan: number }
   | { kind: 'mouseDown'; button: string }
   | { kind: 'mouseUp'; button: string }
@@ -55,6 +58,7 @@ interface ObsStateSnapshot {
   settings?: ObsAppSettings;
   cats?: CatSkinConfig[];
   gameActive?: boolean;
+  gamepads?: GamepadSample[];
 }
 
 const canvas = document.getElementById('obs-canvas') as HTMLCanvasElement;
@@ -66,6 +70,9 @@ const liveSwatchButtons = Array.from(
 );
 const agentBubbleEl = document.getElementById('agent-bubble') as HTMLDivElement | null;
 const engine = new KuroCatEngine(canvas);
+const gamepadFeedback = new GamepadFeedback();
+const gamepadDiagram = new GamepadDiagram(document.getElementById('obs-gamepad')!);
+let gamepadSamples: GamepadSample[] = [];
 
 let engine3d: KuroCatEngine3D | null = null;
 let loading3d: Promise<void> | null = null;
@@ -86,6 +93,8 @@ catAudio.setTypingSoundEnabled(false);
 
 // Optional query overrides for streamers (e.g. /obs?mode=3d&collar=red&scale=1.15&bubbles=0&breed=ragdoll&layout=108&orient=viewer&bg=blue)
 const params = new URLSearchParams(window.location.search);
+const gamepadView = params.get('gamepad');
+const gamepadOnly = gamepadView === 'only';
 const isLiveMode = params.get('live') === '1' || params.get('live') === 'true';
 const isTauriRuntime = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 const overrideBg = parseChromaColor(params.get('bg'));
@@ -303,6 +312,7 @@ function syncObs3D(
     engine3d.setRenderScale(overrideScale ?? 1.0);
     engine3d.setPrivacyMode(Boolean(currentSettings.manualPrivacy));
     engine3d.setGameActive(gameActive);
+    engine3d.setGamepadMode(engine.gamepadMode);
     engine3d.setChromaKeyBg(getActiveChromaHex());
     if (!active3d) {
       engine.stop();
@@ -333,6 +343,11 @@ function syncObs3D(
 }
 
 function applyState(): void {
+  gamepadDiagram.setColors(currentSettings);
+  if (gamepadOnly) {
+    applyGamepads(gamepadSamples);
+    return;
+  }
   const breedId = overrideBreed || currentSettings.catBreed || 'black';
   const activeCat = catList.find((c) => c.id === breedId) ?? catList[0];
   const layout: KeyboardLayoutId =
@@ -364,6 +379,8 @@ function applyState(): void {
   syncChromaAppearance();
   engine.showKeyLabels = currentSettings.showKeyLabels !== false;
   engine.setPrivacyMode(Boolean(currentSettings.manualPrivacy));
+  engine.setRestEyeFollowPercent(currentSettings.restEyeFollowPercent);
+  engine.setGamepadAppearance(currentSettings.gamepadHeadset !== false, gamepadLightMode(currentSettings));
   obsAgentCompanion.setPrivacyMode(Boolean(currentSettings.manualPrivacy));
   engine.showKeyBubbles = showBubbles;
   engine.setCatAppearance(activeCat?.id || 'black', activeCat);
@@ -373,12 +390,37 @@ function applyState(): void {
   engine.setRenderScale(overrideScale ?? 1.0);
   engine.setGameActive(gameActive);
   syncObs3D(activeCat, mode, collar, layout, orient, tailMode, tailIds, showBubbles);
+  applyGamepads(gamepadSamples);
+}
+
+function renderGamepadDiagram(): void {
+  gamepadDiagram.render(gamepadView !== 'hide' && engine.gamepadMode && currentSettings.showGamepadDiagram !== false && !currentSettings.manualPrivacy
+    ? gamepadFeedback.diagram : null);
+}
+
+function trackGamepad(): void {
+  engine.trackGamepad(gamepadFeedback.active, gamepadFeedback.poseInput);
+  engine3d?.setGamepadMode(engine.gamepadMode);
+}
+
+function applyGamepads(samples: GamepadSample[]): void {
+  gamepadSamples = currentSettings.manualPrivacy ? [] : samples;
+  const presses = gamepadFeedback.update(gamepadSamples, currentSettings.gamepadType ?? 'auto',
+    engine.showKeyBubbles && !currentSettings.manualPrivacy);
+  trackGamepad();
+  if (!gamepadOnly) (active3d && engine3d ? engine3d : engine).onGamepadPresses(presses);
+  renderGamepadDiagram();
 }
 
 function handleInput(p: InputEvent): void {
+  if (gamepadOnly && p.kind !== 'keyDown') return;
   switch (p.kind) {
     case 'keyDown':
-      obsAgentCompanion.notifyRealUserInput();
+      if (!gamepadOnly) obsAgentCompanion.notifyRealUserInput();
+      if (!engine.acceptKeyboardInput(p.repeat, p.injected)) break;
+      engine3d?.setGamepadMode(engine.gamepadMode);
+      renderGamepadDiagram();
+      if (gamepadOnly) break;
       if (active3d && engine3d) engine3d.onKeyDown(p.vk, p.repeat);
       else engine.onKeyDown(p.vk, p.repeat);
       break;
@@ -458,6 +500,7 @@ async function connectTauriLive(): Promise<void> {
       listen<InputEvent>('kuro-input', (ev) => {
         if (ev.payload) handleInput(ev.payload);
       }),
+      listen<GamepadSample[]>('kuro-capture-gamepads', (ev) => applyGamepads(ev.payload)),
       listen<ObsAppSettings & Record<string, unknown>>('kuro-settings', (ev) => {
         if (!ev.payload || typeof ev.payload !== 'object') return;
         fullSettings = { ...ev.payload };
@@ -485,6 +528,7 @@ async function connectTauriLive(): Promise<void> {
         if (ev.payload) obsAgentCompanion.handleEvent(ev.payload);
       }),
     ]);
+    applyGamepads(await invoke<GamepadSample[]>('get_capture_gamepads'));
   } catch (err) {
     resolveTauriInit();
     console.warn('[KuroCat Live] Failed to attach Tauri IPC:', err);
@@ -523,6 +567,7 @@ function connectStream(): void {
       if (typeof snap.gameActive === 'boolean') {
         gameActive = snap.gameActive;
       }
+      if (Array.isArray(snap.gamepads)) gamepadSamples = snap.gamepads;
       applyState();
     } catch {}
   });
@@ -550,6 +595,7 @@ function connectStream(): void {
   });
 
   es.addEventListener('agentEvent', (ev) => {
+    if (gamepadOnly) return;
     try {
       const payload = JSON.parse((ev as MessageEvent).data) as AgentCompanionEvent;
       obsAgentCompanion.handleEvent(payload);
@@ -570,11 +616,26 @@ function connectStream(): void {
       handleInput(payload);
     } catch {}
   });
+
+  es.addEventListener('gamepads', (ev) => {
+    try {
+      const samples: unknown = JSON.parse((ev as MessageEvent).data);
+      if (Array.isArray(samples)) applyGamepads(samples);
+    } catch {}
+  });
 }
 
-setupLiveModeUI();
+if (gamepadOnly) {
+  canvas.classList.add('hidden');
+  document.getElementById('obs-gamepad')!.classList.add('gamepad-only');
+} else {
+  setupLiveModeUI();
+}
 applyState();
-engine.start();
+if (!gamepadOnly) engine.start();
+window.setInterval(() => {
+  if (gamepadSamples.length || engine.gamepadMode) trackGamepad();
+}, 16);
 
 if (isLiveMode && isTauriRuntime) {
   void connectTauriLive();

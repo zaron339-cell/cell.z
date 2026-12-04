@@ -1,6 +1,6 @@
 [package]
 name = "kuro-cat-pet"
-version = "1.0.2"
+version = "1.0.3"
 description = "Cross-platform desktop cat typing & mouse companion for Windows and macOS"
 authors = ["Kevin Hao"]
 edition = "2021"
@@ -20,6 +20,7 @@ win7 = ["tauri/custom-protocol"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
+cc = "1"
 
 [dependencies]
 tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api"] }

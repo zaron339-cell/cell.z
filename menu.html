@@ -102,6 +102,13 @@
               <span class="card-chip" data-i18n-title="menu.breed_mcp_title" title="支持通过 MCP 让 AI 定制专属外观">MCP</span>
             </div>
             <div class="breed-chips" id="breed-pills"></div>
+            <label class="setting-row">
+              <span data-i18n="menu.rest_eye_follow">待机眼睛跟随幅度</span>
+              <span class="rest-eye-follow-controls">
+                <input id="rest-eye-follow" type="range" min="0" max="150" step="1" value="100" data-dita="restEyeFollowPercent">
+                <output id="rest-eye-follow-value" for="rest-eye-follow">100%</output>
+              </span>
+            </label>
           </section>
 
           <!-- Card 2: Pet Scale & Opacity -->
@@ -281,6 +288,8 @@
               </select>
             </label>
             <label class="setting-row"><span data-i18n="menu.show_gamepad_diagram">显示手柄示意图</span><input id="show-gamepad-diagram" type="checkbox" checked></label>
+            <label class="setting-row"><span data-i18n="menu.show_desktop_gamepad_diagram">在桌面显示手柄示意图</span><input id="show-desktop-gamepad-diagram" type="checkbox" checked></label>
+            <label class="setting-row"><span data-i18n="menu.desktop_gamepad_only">桌面仅显示手柄示意图</span><input id="desktop-gamepad-only" type="checkbox"></label>
             <label class="setting-row"><span data-i18n="menu.gamepad_diagram_lock">锁定手柄图位置</span><input id="gamepad-diagram-lock" type="checkbox"></label>
             <label class="setting-row"><span data-i18n="menu.gamepad_diagram_shell">白底与线条色调</span><select class="gamepad-select" id="gamepad-shell-color"><option value="mist" data-i18n="menu.gamepad_shell_mist">雾白</option><option value="charcoal" data-i18n="menu.gamepad_shell_charcoal">冷灰</option><option value="sand" data-i18n="menu.gamepad_shell_sand">暖沙</option><option value="blush" data-i18n="menu.gamepad_shell_blush">浅粉</option><option value="yellow" data-i18n="menu.gamepad_shell_yellow">奶油黄</option><option value="blue" data-i18n="menu.gamepad_shell_blue">雾蓝</option></select></label>
             <label class="setting-row"><span data-i18n="menu.gamepad_diagram_pressed">按下高亮</span><select class="gamepad-select" id="gamepad-pressed-color"><option value="green" data-i18n="menu.gamepad_pressed_green">青绿</option><option value="gold" data-i18n="menu.gamepad_pressed_gold">金黄</option><option value="blue" data-i18n="menu.gamepad_pressed_blue">冰蓝</option><option value="violet" data-i18n="menu.gamepad_pressed_violet">淡紫</option><option value="pink" data-i18n="menu.gamepad_pressed_pink">亮粉</option><option value="red" data-i18n="menu.gamepad_pressed_red">珊瑚红</option></select></label>
@@ -433,6 +442,14 @@
               <button class="sub-action-btn obs-copy-full" data-action="copy-obs" id="btn-copy-obs" type="button">
                 <span data-i18n="menu.copy_obs_short">复制透明源地址</span>
                 <span class="menu-hint" id="obs-copy-hint" data-i18n="menu.obs_hint">免抠像</span>
+              </button>
+              <button class="sub-action-btn obs-copy-full" data-action="copy-obs-pet" type="button">
+                <span data-i18n="menu.copy_obs_pet">复制仅桌宠源地址</span>
+                <span class="menu-hint" id="obs-copy-hide-hint"></span>
+              </button>
+              <button class="sub-action-btn obs-copy-full" data-action="copy-obs-gamepad" type="button">
+                <span data-i18n="menu.copy_obs_gamepad">复制手柄示意图源地址</span>
+                <span class="menu-hint" id="obs-copy-only-hint"></span>
               </button>
               <button class="toggle-row sub-toggle-row" data-action="toggle-obs-hide" type="button" role="switch" aria-checked="false" id="sw-obs-hide">
                 <span class="toggle-label" data-i18n="menu.obs_hide_pet">仅 OBS 显示（隐藏桌面猫）</span>

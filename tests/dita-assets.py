@@ -28,7 +28,7 @@ assert [e['sourceIndex'] for e in manifest['layers'] if e['kind'] == 'keyboard-l
 assert [e['sourceIndex'] for e in manifest['layers'] if e['kind'] in ('eyes', 'pupils')] == [51, 52, 53]
 ids = [e['index'] for e in manifest['layers']]
 assert max(ids.index(i) for i in (22,25,26,27)) < ids.index(12) < ids.index(28), 'ornament color must cover the hair while keeping its outline above it'
-assert ids.index(29) < ids.index(19) < ids.index(20), 'right scarf outline must sit below both keyboard-right layers'
+assert max(ids.index(i) for i in (11, 29)) < min(ids.index(i) for i in (17, 18, 19, 20)), 'rear scarf must sit behind both right-arm poses'
 assert len(ids) == len(set(ids)), 'all exported image identities must be unique'
 assert ids.index(35) < ids.index(100) < ids.index(36), 'new face repair belongs above the far hand and below the face outline'
 for entry in manifest['layers']:

@@ -14,7 +14,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Mutex, OnceLock};
 use std::time::Duration;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
 const SSE_CLIENT_QUEUE_CAP: usize = 256;
 
@@ -27,6 +27,57 @@ static OBS_CONTROL: OnceLock<Mutex<Option<ObsServerControl>>> = OnceLock::new();
 static OBS_CLIENTS: OnceLock<Mutex<Vec<mpsc::SyncSender<String>>>> = OnceLock::new();
 static OBS_CLIENT_COUNT: AtomicUsize = AtomicUsize::new(0);
 static OBS_GAME_ACTIVE: AtomicBool = AtomicBool::new(false);
+struct CaptureGamepads {
+    native: Vec<serde_json::Value>,
+    browser: Vec<serde_json::Value>,
+}
+
+impl CaptureGamepads {
+    fn active_samples(&self) -> &[serde_json::Value] {
+        if self.native.is_empty() { &self.browser } else { &self.native }
+    }
+}
+
+static GAMEPADS: Mutex<CaptureGamepads> = Mutex::new(CaptureGamepads { native: Vec::new(), browser: Vec::new() });
+
+#[tauri::command]
+pub fn publish_capture_gamepads(app: AppHandle, samples: Vec<serde_json::Value>) {
+    update_capture_gamepads(&app, samples, false);
+}
+
+#[cfg(windows)]
+pub fn publish_native_capture_gamepads(app: &AppHandle, samples: &impl Serialize) {
+    if let Ok(serde_json::Value::Array(samples)) = serde_json::to_value(samples) {
+        update_capture_gamepads(app, samples, true);
+    }
+}
+
+fn update_capture_gamepads(app: &AppHandle, samples: Vec<serde_json::Value>, native: bool) {
+    let private = app.state::<AppState>().settings.lock().unwrap().manual_privacy;
+    let mut gamepads = GAMEPADS.lock().unwrap();
+    let previous = gamepads.active_samples().to_vec();
+    if native {
+        gamepads.native = samples;
+    } else {
+        gamepads.browser = samples;
+    }
+    let active = gamepads.active_samples();
+    if private || previous == active {
+        return;
+    }
+    if let Ok(payload) = serde_json::to_string(active) {
+        broadcast_raw("gamepads", &payload);
+    }
+    let _ = app.emit_to("live", "kuro-capture-gamepads", active);
+}
+
+#[tauri::command]
+pub fn get_capture_gamepads(app: AppHandle) -> Vec<serde_json::Value> {
+    if app.state::<AppState>().settings.lock().unwrap().manual_privacy {
+        return Vec::new();
+    }
+    GAMEPADS.lock().unwrap().active_samples().to_vec()
+}
 
 fn control_slot() -> &'static Mutex<Option<ObsServerControl>> {
     OBS_CONTROL.get_or_init(|| Mutex::new(None))
@@ -93,6 +144,7 @@ fn build_state_snapshot_json(app: &AppHandle) -> String {
         "settings": settings,
         "cats": cats,
         "gameActive": game_active,
+        "gamepads": get_capture_gamepads(app.clone()),
     }))
     .unwrap_or_else(|_| "{}".to_string())
 }
@@ -354,12 +406,7 @@ fn handle_sse(mut stream: TcpStream, app: &AppHandle, running: &Arc<AtomicBool>)
         return;
     }
 
-    // Push immediate initial snapshot so OBS renders the exact active skin & layout on frame 1
-    let init_frame = format_sse_frame("state", &build_state_snapshot_json(app));
-    if stream.write_all(init_frame.as_bytes()).is_err() || stream.flush().is_err() {
-        return;
-    }
-
+    // Subscribe before reading the snapshot so input arriving during setup stays queued.
     let (tx, rx) = mpsc::sync_channel::<String>(SSE_CLIENT_QUEUE_CAP);
     {
         let mut guard = clients_slot().lock().unwrap();
@@ -367,6 +414,12 @@ fn handle_sse(mut stream: TcpStream, app: &AppHandle, running: &Arc<AtomicBool>)
     }
     OBS_CLIENT_COUNT.fetch_add(1, Ordering::Relaxed);
     let _guard = ClientGuard;
+
+    // Push immediate initial snapshot so OBS renders the exact active skin & layout on frame 1
+    let init_frame = format_sse_frame("state", &build_state_snapshot_json(app));
+    if stream.write_all(init_frame.as_bytes()).is_err() || stream.flush().is_err() {
+        return;
+    }
 
     loop {
         if !running.load(Ordering::Relaxed) {

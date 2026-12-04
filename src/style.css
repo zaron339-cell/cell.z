@@ -1883,6 +1883,9 @@ html.win7-ulw-mode .scheme-a-menu #collar-row {
 #input-audio-settings select { width: 145px; min-width: 0; padding: 5px 6px; color: inherit; background: #292c31; border: 1px solid #44474c; border-radius: 7px; }
 #input-audio-settings button { flex-shrink: 0; padding: 5px 8px; color: inherit; background: #292c31; border: 1px solid #44474c; border-radius: 7px; cursor: pointer; }
 #input-audio-settings input[type=range] { width: 145px; accent-color: var(--accent, #c8f538); }
+.rest-eye-follow-controls { display: flex; align-items: center; gap: 8px; }
+#rest-eye-follow { width: 120px; accent-color: var(--accent, #c8f538); }
+#rest-eye-follow-value { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
 #dita-settings input[type=checkbox] { accent-color: var(--accent, #c8f538); }
 #dita-settings .input-audio-hint { font-size: 11px; line-height: 1.6; opacity: .6; margin: 2px 0 8px; }
 

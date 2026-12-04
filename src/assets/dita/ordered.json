@@ -173,6 +173,19 @@
       "height": 198
     },
     {
+      "index": 29,
+      "source": "base",
+      "sourceIndex": 29,
+      "name": "围巾",
+      "file": "current-layer-29.png",
+      "kind": "base",
+      "opacity": 255,
+      "x": 806,
+      "y": 682,
+      "width": 175,
+      "height": 222
+    },
+    {
       "index": 17,
       "source": "base",
       "sourceIndex": 17,
@@ -197,19 +210,6 @@
       "y": 670,
       "width": 115,
       "height": 316
-    },
-    {
-      "index": 29,
-      "source": "base",
-      "sourceIndex": 29,
-      "name": "围巾",
-      "file": "current-layer-29.png",
-      "kind": "base",
-      "opacity": 255,
-      "x": 806,
-      "y": 682,
-      "width": 175,
-      "height": 222
     },
     {
       "index": 19,

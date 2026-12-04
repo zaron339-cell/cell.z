@@ -55,6 +55,15 @@ export interface GamepadDiagramState {
   axes: readonly number[];
 }
 
+const neutralDiagram: GamepadDiagramState = { family: 'generic', detectedFamily: 'generic', buttons: [], axes: [] };
+
+export function desktopGamepadDiagram(state: GamepadDiagramState | null, gamepadMode: boolean,
+    diagramOnly: boolean, showDiagram: boolean, preference: GamepadPreference): GamepadDiagramState | null {
+  if (!diagramOnly && (!showDiagram || !gamepadMode || !state)) return null;
+  const current = state ?? neutralDiagram;
+  return { ...current, family: preference === 'auto' ? current.detectedFamily : preference };
+}
+
 const relaxAfterMs = 3500;
 const burstWindowMs = 750;
 const pairedPressMs = 45;

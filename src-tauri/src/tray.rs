@@ -626,9 +626,10 @@ pub fn setup_tray(app: &AppHandle, initial: &AppSettings) -> tauri::Result<()> {
                     let next_vis = !is_pet_visible(app);
                     if next_vis {
                         let mut s = state.settings.lock().unwrap();
-                        if s.obs_hide_pet || s.live_hide_pet {
+                        if s.obs_hide_pet || s.live_hide_pet || s.desktop_gamepad_only {
                             s.obs_hide_pet = false;
                             s.live_hide_pet = false;
+                            s.desktop_gamepad_only = false;
                             crate::config::save_settings(&s);
                             sync_checkmarks(&s);
                             let _ = app.emit("kuro-settings", s.clone());
@@ -661,9 +662,10 @@ pub fn setup_tray(app: &AppHandle, initial: &AppSettings) -> tauri::Result<()> {
                         let next_vis = !is_pet_visible(app);
                         if next_vis {
                             let mut s = state.settings.lock().unwrap();
-                            if s.obs_hide_pet || s.live_hide_pet {
+                            if s.obs_hide_pet || s.live_hide_pet || s.desktop_gamepad_only {
                                 s.obs_hide_pet = false;
                                 s.live_hide_pet = false;
+                                s.desktop_gamepad_only = false;
                                 crate::config::save_settings(&s);
                                 sync_checkmarks(&s);
                                 let _ = app.emit("kuro-settings", s.clone());
@@ -800,6 +802,9 @@ pub fn setup_tray(app: &AppHandle, initial: &AppSettings) -> tauri::Result<()> {
                             s.obs_port = 27421;
                         }
                         s.obs_hide_pet = next_hide;
+                        if next_hide {
+                            s.desktop_gamepad_only = false;
+                        }
                         crate::config::save_settings(&s);
                         (s.obs_port, s.clone())
                     };
@@ -864,6 +869,9 @@ pub fn setup_tray(app: &AppHandle, initial: &AppSettings) -> tauri::Result<()> {
                             s.live_capture_enabled = true;
                         }
                         s.live_hide_pet = next_hide;
+                        if next_hide {
+                            s.desktop_gamepad_only = false;
+                        }
                         crate::config::save_settings(&s);
                         (was_enabled, s.clone())
                     };
